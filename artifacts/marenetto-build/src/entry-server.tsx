@@ -11,6 +11,7 @@ import { arabicEditorialByPath } from './content/arabic-editorial';
 import { editionStructuredData } from './lib/structured-data';
 import { blockedPublicLocale } from './localization/locales';
 import { commercialEntries } from './content/commercial-release.mjs';
+import { preloadServerPages } from './lib/public-page-slots';
 export { editions, redirects, excludedRoutes, equivalentEditions, canonicalEdition, reviewPathForEdition, reviewHubEdition } from './localization/edition-inventory';
 export { companyStructuredData } from './config/contact';
 export { editionStructuredData } from './lib/structured-data';
@@ -23,12 +24,12 @@ export { FOUR_AREA_PAGES, PROJECT_PAGES, areaPage, areaCopy, areaRequestPath, AR
 // Translation state is scoped to a document. Serialize server renders so concurrent
 // review/public requests cannot share the transient review selection or findings.
 let renderQueue: Promise<unknown> = Promise.resolve();
-export function render(path: string, locale: string, active: EditorialActive[] = []) {
+export function render(path: string, locale: string, active: EditorialActive[] = [], search='') {
   const result = renderQueue.then(async () => {
     setTranslationReviewMode(path.startsWith('/__localization-review/'));
-    await Promise.all([loadLocaleCatalog(locale), loadHistorical(locale)]);
+    await Promise.all([loadLocaleCatalog(locale), loadHistorical(locale), preloadServerPages()]);
     resetTranslationFindings();
-    const body = renderToString(<App ssrPath={path} editorialActive={active} />);
+    const body = renderToString(<App ssrPath={`${path}${search}`} editorialActive={active} />);
     const edition = path.startsWith('/__localization-review/') ? editions.find(e => reviewPathForEdition(e) === path) : undefined;
     const suffix = ' | Marenetto Build';
     const metadata = edition ? {
@@ -65,6 +66,7 @@ export function render(path: string, locale: string, active: EditorialActive[] =
     const live = !blockedPublicLocale(path) && active.find(item => item.revisionId !== 'withdrawn' &&
       [item.path, ...(item.aliases ?? [])].some(candidate => candidate.replace(/\/+$/, '') === path.replace(/\/+$/, '')));
     const released = live ? commercialEntries(active).find(entry=>entry.path.replace(/\/+$/,'')===live.path.replace(/\/+$/,'')) : undefined;
+    const staticEdition = editions.find(entry => entry.path.replace(/\/+$/, '') === path.replace(/\/+$/, ''));
     const structuredData = live ? editionStructuredData(released ?? {
       id: live.identity, locale: live.locale, path: live.path, kind: live.kind === 'article' ? 'article' : 'core',
       visibleTitle: live.content.title,
@@ -73,7 +75,7 @@ export function render(path: string, locale: string, active: EditorialActive[] =
       title: live.content.seoTitle || live.content.title, description: live.content.seoDescription || live.content.summary,
       contentLanguage: live.content.contentLanguage || live.locale, state: 'reviewed', approval: null, sitemap: false,
       source: 'active-editorial:exact-revision',
-    }, 'https://www.marenettobuild.com') : undefined;
+    }, 'https://www.marenettobuild.com') : staticEdition ? editionStructuredData(staticEdition, 'https://www.marenettobuild.com') : undefined;
     return { body, metadata: resolvedMetadata, structuredData, fullTextProof, missingTranslations: translationFindings() };
   });
   renderQueue = result.catch(() => undefined);

@@ -42,6 +42,10 @@ export function HistoricalContents({ page, actions }: { page: HistoricalPage; ac
   const held = page.state === 'awaiting-confirmation' && page.kind !== 'article' && !page.editorialCorrection;
   const sourceLanguageLabels: Record<string, string> = { en: 'Text in Italian', nl: 'Tekst in het Italiaans', pt: 'Texto em italiano', fr: 'Texte en italien', de: 'Text auf Italienisch', es: 'Texto en italiano', pl: 'Tekst w języku włoskim', ru: 'Текст на итальянском языке' };
   useEffect(() => {
+    // The public release controller owns canonical, alternates and schema.
+    // A page mounted by a lazy route must not overwrite its verified metadata
+    // with the legacy preview-only metadata after the controller has run.
+    if (window.document.documentElement.dataset.publicIndexing === 'true') return;
     window.document.title = page.title;
     for (const [selector, value] of [
       ['meta[name="description"]', held ? pendingMessage : page.description],

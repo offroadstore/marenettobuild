@@ -3,6 +3,7 @@ import {build} from 'esbuild';
 import {resolve} from 'node:path';
 import {LEGAL_VERSION} from '../src/content/legal';
 import {setWebSecurityHeaders} from '../scripts/security-policy.mjs';
+import {publicEditorialFixture} from './public-editorial-fixture';
 test('actual preference UI isolates external media, persists consent and removes player on revocation',async({page})=>{
   // Use an allowlisted public origin, but intercept EVERY request locally.
   // Preview hosts intentionally cannot collect or restore consent.
@@ -17,9 +18,10 @@ test('actual preference UI isolates external media, persists consent and removes
     }
     if(url.origin!==origin){requests.push(url.href);return route.abort();}
     if(url.pathname==='/fixture.js')return route.fulfill({contentType:'application/javascript',body:bundle.outputFiles[0].text});
-    if(url.pathname==='/api/editorial/active'){
+    if(url.pathname==='/api/editorial/active'||url.pathname==='/api/editorial/public'){
       const edition=await page.evaluate(()=> (window as unknown as {testEdition:unknown}).testEdition);
-      return route.fulfill({json:edition?[edition]:[]});
+      const active=edition?[edition]:[];
+      return route.fulfill({json:url.pathname.endsWith('/public')?publicEditorialFixture(active,url.searchParams.get('path')):active});
     }
     if(url.pathname==='/api/monitoring/public')return route.fulfill({json:{enabled:false}});
     if(url.pathname.startsWith('/media/'))return route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')});

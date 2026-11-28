@@ -32,3 +32,4 @@
 - [Remote renovation process](remote-renovation-process.md) — Owner-confirmed SAL evidence, interim WhatsApp updates, one company contact and five assistance languages.
 - [Assisted editorial review](assisted-editorial-review.md) — Owner permits AI-assisted review plus internal approval for guides; show uncertainties and labeled illustrations, never professional sign-off.
 - [Editorial hash boundaries](editorial-hash-boundaries.md) — Preserve approval digests across jsonb key reordering; compare real content and keep parallel build indexes immutable.
+- [Lazy SSR boundaries](lazy-ssr-boundaries.md) — Avoid async entry cycles, preserve locale formatters and verify released metadata after lazy hydration.

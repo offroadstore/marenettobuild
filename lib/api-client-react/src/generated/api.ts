@@ -37,10 +37,12 @@ import type {
   EditorialActive,
   EditorialDetail,
   EditorialInput,
+  EditorialPublicSnapshot,
   EditorialSave,
   EditorialSummary,
   ExportCallRequestsParams,
   GetKpiDashboardParams,
+  GetPublicEditorialParams,
   GoogleReportService,
   GoogleReviewsResponse,
   HealthStatus,
@@ -73,6 +75,33 @@ import type {
 
 import { customFetch } from '../custom-fetch';
 import type { ErrorType , BodyType } from '../custom-fetch';
+
+// https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
+type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
+T,
+>() => T extends Y ? 1 : 2
+? A
+: B;
+
+type WritableKeys<T> = {
+[P in keyof T]-?: IfEquals<
+  { [Q in P]: T[P] },
+  { -readonly [Q in P]: T[P] },
+  P
+>;
+}[keyof T];
+
+type UnionToIntersection<U> =
+  (U extends any ? (k: U)=>void : never) extends ((k: infer I)=>void) ? I : never;
+type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
+
+type Writable<T> = Pick<T, WritableKeys<T>>;
+type NonReadonly<T> = [T] extends [UnionToIntersection<T>] ? {
+  [P in keyof Writable<T>]: T[P] extends object
+    ? NonReadonly<NonNullable<T[P]>>
+    : T[P];
+} : DistributeReadOnlyOverUnions<T>;
+
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -2315,7 +2344,7 @@ export const getCreateEditorialUrl = () => {
   return `/api/internal/editorial`
 }
 
-export const createEditorial = async (editorialInput: EditorialInput, options?: Parameters<typeof customFetch>[1]): Promise<EditorialDetail> => {
+export const createEditorial = async (editorialInput: NonReadonly<EditorialInput>, options?: Parameters<typeof customFetch>[1]): Promise<EditorialDetail> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -2374,9 +2403,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateEditorialMutationResult = NonNullable<Awaited<ReturnType<typeof createEditorial>>>
-    export type CreateEditorialMutationBody = BodyType<EditorialInput>
+    export type CreateEditorialMutationBody = BodyType<NonReadonly<EditorialInput>>
     export type CreateEditorialMutationError = ErrorType<unknown>
-    export type CreateEditorialMutationVariables = {data: BodyType<EditorialInput>}
+    export type CreateEditorialMutationVariables = {data: BodyType<NonReadonly<EditorialInput>>}
 
     export const useCreateEditorial = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEditorial>>, TError,CreateEditorialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -2469,7 +2498,7 @@ export const getSaveEditorialUrl = (editionId: string,) => {
 }
 
 export const saveEditorial = async (editionId: string,
-    editorialSave: EditorialSave, options?: Parameters<typeof customFetch>[1]): Promise<EditorialDetail> => {
+    editorialSave: NonReadonly<EditorialSave>, options?: Parameters<typeof customFetch>[1]): Promise<EditorialDetail> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -2528,9 +2557,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SaveEditorialMutationResult = NonNullable<Awaited<ReturnType<typeof saveEditorial>>>
-    export type SaveEditorialMutationBody = BodyType<EditorialSave>
+    export type SaveEditorialMutationBody = BodyType<NonReadonly<EditorialSave>>
     export type SaveEditorialMutationError = ErrorType<unknown>
-    export type SaveEditorialMutationVariables = {editionId: string;data: BodyType<EditorialSave>}
+    export type SaveEditorialMutationVariables = {editionId: string;data: BodyType<NonReadonly<EditorialSave>>}
 
     export const useSaveEditorial = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveEditorial>>, TError,SaveEditorialMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -2685,6 +2714,84 @@ export function useGetActiveEditorial<TData = Awaited<ReturnType<typeof getActiv
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetActiveEditorialQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicEditorialUrl = (params?: GetPublicEditorialParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/editorial/public?${stringifiedParams}` : `/api/editorial/public`
+}
+
+export const getPublicEditorial = async (params?: GetPublicEditorialParams, options?: Parameters<typeof customFetch>[1]): Promise<EditorialPublicSnapshot> => {
+
+  return customFetch<EditorialPublicSnapshot>(getGetPublicEditorialUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicEditorialQueryKey = (params?: GetPublicEditorialParams,) => {
+    return [
+    `/api/editorial/public`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetPublicEditorialQueryOptions = <TData = Awaited<ReturnType<typeof getPublicEditorial>>, TError = ErrorType<void>>(params?: GetPublicEditorialParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicEditorial>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicEditorialQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicEditorial>>> = ({ signal }) => getPublicEditorial(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicEditorial>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPublicEditorialQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicEditorial>>>
+export type GetPublicEditorialQueryError = ErrorType<void>
+
+
+
+export function useGetPublicEditorial<TData = Awaited<ReturnType<typeof getPublicEditorial>>, TError = ErrorType<void>>(
+ params?: GetPublicEditorialParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPublicEditorial>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPublicEditorialQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

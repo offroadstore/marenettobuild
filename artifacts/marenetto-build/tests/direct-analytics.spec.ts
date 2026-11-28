@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { build } from 'esbuild';
 import { resolve } from 'node:path';
 import { LEGAL_VERSION } from '../src/content/legal';
+import {publicEditorialFixture} from './public-editorial-fixture';
 let bundle = '';
 test.beforeAll(async () => {
   const result = await build({
@@ -36,6 +37,7 @@ test('direct GA waits for consent, sanitizes events, reloads on revocation and n
     }
     if (u.origin !== origin) { await route.abort(); return; }
     if (u.pathname === '/api/editorial/active') { await route.fulfill({ json: [] }); return; }
+    if (u.pathname === '/api/editorial/public') { await route.fulfill({json:publicEditorialFixture()});return; }
     if (u.pathname === '/api/monitoring/public') {
       await route.fulfill({ json: { enabled: true, mode: 'direct', origin, runtimeOrigin: '',
         measurementId: 'G-D0QJL17CVC', privacyUrl: origin + '/cookie', privacyVersion: LEGAL_VERSION,

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { LEGAL_VERSION } from '../src/content/legal';
 import { setWebSecurityHeaders } from '../scripts/security-policy.mjs';
+import {publicEditorialFixture} from './public-editorial-fixture';
 
 const origin = 'https://www.marenettobuild.com';
 const key = 'marenetto.cookies.v2';
@@ -37,6 +38,7 @@ async function setup(page: Page, host = origin) {
     }
     if (url.origin !== host) { await route.abort(); return; }
     if (url.pathname === '/api/editorial/active') { await route.fulfill({ json: [] }); return; }
+    if (url.pathname === '/api/editorial/public') { await route.fulfill({json:publicEditorialFixture()});return; }
     if (url.pathname === '/api/monitoring/public') {
       await route.fulfill({ json: { enabled: true, mode: 'direct', origin: host, runtimeOrigin: '', measurementId: 'G-D0QJL17CVC',
         privacyUrl: host + '/cookie', privacyVersion: LEGAL_VERSION, expiresAt: new Date(Date.now() + 60000).toISOString() } }); return;
@@ -49,15 +51,17 @@ async function setup(page: Page, host = origin) {
     if (url.pathname.startsWith('/api/')) { await route.fulfill({ json: { enabled: false } }); return; }
     const file = manifest.pages[url.pathname] ?? (request.isNavigationRequest() ? 'index.html' : url.pathname.slice(1));
     if (file.includes('..')) { await route.abort(); return; }
-    try {
-      const mime: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-      const headers: Record<string, string> = {};
-      setWebSecurityHeaders({ setHeader: (name: string, value: string) => { headers[name] = value; } });
-      // Enforce the production policy, not only report it.
-      headers['Content-Security-Policy'] = headers['Content-Security-Policy-Report-Only'];
-      delete headers['Content-Security-Policy-Report-Only'];
-      await route.fulfill({ body: await readFile(resolve(root, file)), contentType: mime[extname(file)] ?? 'application/octet-stream', headers });
-    } catch { await route.fulfill({ status: 404, body: 'Fixture asset not found' }); }
+    let body: Buffer;
+    try { body = await readFile(resolve(root, file)); }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      await route.fulfill({ status: 404, body: 'Fixture asset not found' }); return;
+    }
+    const mime: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+    const headers: Record<string, string> = {};
+    setWebSecurityHeaders({ setHeader: (name: string, value: string) => { headers[name] = value; } },{MARENETTO_CSP_MODE:'enforce'});
+    // A delivery/cancellation failure is not a missing asset: never fulfill twice.
+    await route.fulfill({ body, contentType: mime[extname(file)] ?? 'application/octet-stream', headers });
   });
   await page.addInitScript(() => document.addEventListener('click', e => {
     if ((e.target as Element).closest('a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me"],a[href^="https://api.whatsapp.com"]')) e.preventDefault();
@@ -261,7 +265,7 @@ test('375px consent remains independent, compact after choice and clear of mobil
     await expect(page.getByTestId('analytics-preferences')).toHaveCount(0);
   }
   expect(f.meta).toHaveLength(1);
-  await page.unrouteAll();
+  await page.unrouteAll({ behavior: 'wait' });
   const preview = await setup(page, 'https://preview.replit.dev');
   await page.goto('https://preview.replit.dev/');
   await expect(page.getByTestId('analytics-preferences')).toHaveCount(0);

@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { compareSchemas,normalizeGeneratedIds } from './performance-comparison.mjs';
+test('generated ID normalization preserves references and manuscript text',()=>{
+  const a='<label for="«R1»">id="«R1»"</label><input id="«R1»" aria-describedby="«R2»"><p id="«R2»">Help</p>';
+  const b=a.replaceAll('«R1»','«Raa»').replaceAll('«R2»','«Rbb»').replace('>id="«Raa»"','>id="«R1»"');
+  assert.equal(normalizeGeneratedIds(a),normalizeGeneratedIds(b));
+  assert.notEqual(normalizeGeneratedIds(a),normalizeGeneratedIds(b.replace('aria-describedby="«Rbb»"','aria-describedby="«Raa»"')));
+});
+test('schema restoration accepts only the exact static graph and no editorial changes',()=>{
+  const organization={'@type':'GeneralContractor',name:'Original'};
+  const graph=[organization,{'@type':'WebSite',name:'Original'}];
+  const doc=nodes=>'<head><script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':nodes})+'</script></head><p>Original</p>';
+  const result=compareSchemas(doc([organization]),doc(graph),doc(graph));
+  assert.equal(result.before,result.after);assert.deepEqual(result.promoted,['WebSite']);
+  const changed=doc(graph).replace('"name":"Original"','"name":"Changed"');
+  const rejected=compareSchemas(doc([organization]),changed,doc(graph));
+  assert.notEqual(rejected.before,rejected.after);assert.deepEqual(rejected.promoted,[]);
+  const context=compareSchemas(doc([organization]).replace('https://schema.org','https://example.invalid'),doc(graph),doc(graph));
+  assert.notEqual(context.before,context.after);assert.deepEqual(context.promoted,[]);
+  const article={'@type':'Article','@id':'https://example.invalid/#article',url:'https://example.invalid/'};
+  const complete=[organization,{...article,headline:'Original'}];
+  const partial=doc([article]).replace('</head>',doc([organization]).split('</head>')[0].replace('<head>','')+'</head>');
+  const restored=compareSchemas(partial,doc(complete),doc(complete));
+  assert.equal(restored.before,restored.after);assert.deepEqual(restored.promoted,['Article']);
+  const wrong=compareSchemas(partial.replace('url":"https://example.invalid/','url":"https://wrong.invalid/'),doc(complete),doc(complete));
+  assert.notEqual(wrong.before,wrong.after);
+  const equivalent=doc([organization,{'@type':'Article','@id':article['@id'],mainEntityOfPage:article.url,headline:'Original'}]);
+  const alias=compareSchemas(partial,equivalent,equivalent);
+  assert.equal(alias.before,alias.after);assert.deepEqual(alias.equivalentArticleURLReferences,[article.url]);
+  const different=equivalent.replace('mainEntityOfPage":"https://example.invalid/','mainEntityOfPage":"https://wrong.invalid/');
+  const nonEquivalent=compareSchemas(partial,different,different);
+  assert.notEqual(nonEquivalent.before,nonEquivalent.after);
+  const text=compareSchemas(doc([organization]),doc(graph).replace('<p>Original','<p>Changed'),doc(graph));
+  assert.notEqual(text.before,text.after);
+});

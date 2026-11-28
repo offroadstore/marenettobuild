@@ -1,16 +1,15 @@
-import { type AnchorHTMLAttributes, type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type AnchorHTMLAttributes, type FormEvent, type ReactNode, useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ArrowRight, Check, ChevronDown, House, Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react';
 import { useCreateProjectRequest, type ProjectRequestInput } from '@workspace/api-client-react';
 import { browserMarketing } from '@/lib/analytics/marketing';
-import { SeriesArticle } from '@/components/SeriesArticle';
+import { SeriesArticle } from '@/lib/public-page-slots';
 import { ImageDisclosure } from '@/components/ImageDisclosure';
 import { SeriesImageDisclosure } from '@/components/SeriesImageDisclosure';
 import { sourceLabels } from '@/content/series-public.mjs';
 import { ErrorBoundary } from '@/components/error-boundary';
-import { Toaster } from '@/components/ui/toaster';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import NotFound from '@/pages/not-found';
+import { NotificationAccess } from '@/components/NotificationAccess';
+import { NotFound } from '@/lib/public-page-slots';
 import { Logo } from '@/components/brand/Logo';
 import { BrandMotto } from '@/components/brand/BrandMotto';
 import { HeroPhoto, IllustrativeImage } from '@/components/home/Media';
@@ -26,14 +25,15 @@ import { LibraryLocale } from '@/localization/library-context';
 import { historicalArticleMenu } from '@/content/historical-article-menu';
 import { localeLoadErrors } from '@/localization/load-errors';
 import '@/styles/home.css';
-import { Route, Switch, useLocation, Router as WouterRouter, Link, Redirect } from 'wouter';
+import { Route, Switch, useLocation, useSearch, Router as WouterRouter, Link, Redirect } from 'wouter';
 import { articleBySlug, articles as articleList } from '@/content/articles';
 import { withCampaignParams } from '@/lib/campaign';
-import { ArticleDetailPage, ArticlesPage, GuidesPage, SearchPage, ActiveArticleListing } from '@/pages/library';
-import { ClerkProvider, SignIn, SignUp, useClerk } from '@clerk/react';
-import { publishableKeyFromHost } from '@clerk/react/internal';
-import { shadcn } from '@clerk/themes';
-import { InternalEntry, OwnerDemo, PublishedCmsPage } from '@/pages/internal-surfaces';
+import { ArticleDetailPage, ArticlesPage, GuidesPage, SearchPage, ActiveArticleListing } from '@/lib/public-page-slots';
+const PrivateProvider = lazy(() => import('@/components/PrivateProvider'));
+const internalSurfaces = async () => { await loadNetworkSource(); return import('@/pages/internal-surfaces'); };
+const InternalEntry = lazy(() => internalSurfaces().then(module => ({ default: module.InternalEntry })));
+const OwnerDemo = lazy(() => internalSurfaces().then(module => ({ default: module.OwnerDemo })));
+const PublishedCmsPage = lazy(() => internalSurfaces().then(module => ({ default: module.PublishedCmsPage })));
 import publicPageData from '@/localization/public-pages.json';
 import { chooseLanguage, isAutomaticVisitor, readSavedLanguage, saveLanguageChoice } from '@/localization/detect';
 import { blockedPublicLocale, getLocale, getLocaleDirection, LANGUAGE_CHOICES, LOCALES, PAGE_KEYS, PUBLISHED_LOCALES } from '@/localization/locales';
@@ -43,7 +43,7 @@ import { editions, editionByPath, reviewPathForEdition, canonicalEdition, equiva
 import { languageFlag } from '@/localization/language-flags';
 import { updateStructuredData, updateSeriesStructuredData } from '@/lib/structured-data';
 import { historicalPage, historicalPending, historicalArticleForPreview, historicalLoaded, loadHistorical, historicalNavigation, type HistoricalPage as HistoricalPageRecord } from '@/content/historical';
-import { HistoricalContents } from '@/pages/historical';
+import { HistoricalContents } from '@/lib/public-page-slots';
 import { EditorialRuntime, useActiveEditorial, useEditorialStatus, editorialPathKey } from '@/lib/editorial-runtime';
 import { applyPublicReleaseMetadata } from '@/lib/public-release-meta';
 import type { EditorialActive } from '@workspace/api-client-react';
@@ -54,36 +54,37 @@ import { usePageMeta } from '@/lib/meta';
 import { AnalyticsPreferences } from '@/components/AnalyticsPreferences';
 import { CookiePreferencesLink } from '@/components/CookiePreferencesLink';
 import { AI_NOTICE, legalPages } from '@/content/legal';
-import { LegalContents } from '@/pages/legal';
+import { LegalContents } from '@/lib/public-page-slots';
 import { Phase3Content, Phase3FooterLinks, TravelCoverageBlock, TravelIndexBlock } from '@/pages/phase3';
 import { phase3PageByPath } from '@/content/phase3';
 import { translationCandidates, supplementalCandidates, translationCandidate, translationApproved, translationSourceChanged, translationNotices } from '@/localization/phase2';
 import { ServiceOfferPage, ServiceScopeLinks } from '@/components/services/ServiceOfferPage';
 import { SERVICE_LOCALES, offerPath, serviceCopy } from '@/content/service-offers';
-import { LegalNoticePage } from '@/pages/legal-notice';
+import { LegalNoticePage } from '@/lib/public-page-slots';
 import { noticeCopy, legalPath, type LegalKind } from '@/content/legal-notices';
 import { discloseHTMLImages } from '@/config/image-provenance';
 import { InformationMetadata } from '@/components/InformationMetadata';
 import { propertyCopy, propertyPageByPath, propertyPath } from '@/content/property-management';
-import { PropertyManagementPage, PropertyManagementLink } from '@/pages/property-management';
+import { PropertyManagementPage, PropertyManagementLink } from '@/lib/public-page-slots';
 import '@/styles/property-navigation.css';
 import { requestServiceSelection } from '@/lib/request-service';
 import { ABOUT_EQUIVALENTS } from '@/content/four-areas/about';
-import { NetworkPage, NetworkServicesBlock } from '@/pages/network';
-import { AtelierPage, AtelierLink } from '@/pages/atelier';
-import { ProfessionalsPage, ProfessionalDownloadsPage } from '@/pages/professionals';
+import { NetworkPage, NetworkServicesBlock } from '@/lib/public-page-slots';
+import { AtelierPage, AtelierLink } from '@/lib/public-page-slots';
+import { ProfessionalsPage, ProfessionalDownloadsPage } from '@/lib/public-page-slots';
 import { professionalCopy, professionalPath, professionalPageByPath } from '@/content/professionals';
 import { atelierCopy, atelierPageByPath, atelierPath } from '@/content/atelier';
 import { ARABIC_PREVIEW_PREFIX } from '@/localization/arabic-release';
 import { ARABIC_EDITORIAL_ARTICLES, arabicEditorialByPath, arabicEditorialPath } from '@/content/arabic-editorial';
 import { ARABIC_LIBRARY_PATH } from '@/content/arabic-editorial-library';
-import { ArabicLibraryPage } from '@/pages/arabic-library';
-import { ArabicEditorialPage } from '@/pages/arabic-editorial';
+import { ArabicLibraryPage } from '@/lib/public-page-slots';
+import { ArabicEditorialPage } from '@/lib/public-page-slots';
 import { arabicArchiveByPath } from '@/content/arabic-archives';
-import { ArabicArchivePage } from '@/pages/arabic-archive';
+import { ArabicArchivePage } from '@/lib/public-page-slots';
 import { AREA_IDS, areaCopy, areaPage, areaPageByPath, isAreaLocale, projectPageByPath } from '@/content/four-areas';
-import { FourAreaPillar, FourAreasHome, ProjectsPage, AreaBreadcrumb, AreaPillarLink } from '@/pages/four-areas';
-import { NETWORK_PUBLIC_PAGES, networkCopy, networkPageByPath, networkPreviewPage, networkPublic } from '@/content/network';
+import { FourAreaPillar, FourAreasHome, ProjectsPage, AreaBreadcrumb, AreaPillarLink } from '@/lib/public-page-slots';
+import { NETWORK_PUBLIC_PAGES, networkCopy, networkPageByPath, networkPreviewPage, networkPublic, loadNetworkSource, loadNetworkForPath, networkReadyForPath } from '@/content/network';
+import { localeDataReady, loadLocaleData } from '@/lib/locale-data';
 
 const queryClient = new QueryClient();
 // Restored historical pages have state "reviewed", not a new publication
@@ -91,7 +92,6 @@ const queryClient = new QueryClient();
 const cookiePreferenceEditions = editions.filter(e => e.state === 'published' || e.state === 'reviewed');
 const analyticsPublicEditions = cookiePreferenceEditions.filter(e => !/^phase[34]:/.test(e.source));
 
-const clerkPubKey = typeof window === 'undefined' ? undefined : publishableKeyFromHost(window.location.hostname, import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 type Lang = string;
 type Page = 'home' | 'services' | 'process' | 'abroad' | 'request' | 'contact' | 'articles' | 'guides' | 'projects' | 'search';
 
@@ -253,7 +253,8 @@ function getPage(path: string): Page {
   return 'home';
 }
 function PageLink({ page, lang, children, className, ...props }: { page: Page; lang: Lang; children: ReactNode; className?: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'children' | 'className'>) {
-  return <Link href={withCampaignParams(historicalNavigation(lang, page) ?? routes[lang][page])} className={className} {...props}>{children}</Link>;
+  const search=useSearch();
+  return <Link href={withCampaignParams(historicalNavigation(lang,page)??routes[lang][page],search)} className={className} {...props}>{children}</Link>;
 }
 
 function routeRedirect(target: string) {
@@ -1030,17 +1031,19 @@ function RecoveredPage({ page, lang }: { page: HistoricalPageRecord; lang: Lang 
 }
 
 function LocaleGate({ lang, children }: { lang: Lang; children: ReactNode }) {
-  const [readyLocale, setReadyLocale] = useState<string | null>(() => isLocaleCatalogLoaded(lang) && historicalLoaded(lang) ? lang : null);
+  const [path] = useLocation();
+  const key = `${lang}:${path}`;
+  const [readyLocale, setReadyLocale] = useState<string | null>(() => isLocaleCatalogLoaded(lang) && historicalLoaded(lang) && networkReadyForPath(path) && localeDataReady(lang) ? key : null);
   const [failedLocale, setFailedLocale] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    Promise.all([loadLocaleCatalog(lang), loadHistorical(lang)])
-      .then(() => { if (active) setReadyLocale(lang); })
+    Promise.all([loadLocaleCatalog(lang), loadHistorical(lang), loadNetworkForPath(path), loadLocaleData(lang)])
+      .then(() => { if (active) setReadyLocale(key); })
       .catch(() => { if (active) setFailedLocale(lang); });
     return () => { active = false; };
-  }, [lang]);
+  }, [lang, path]);
 
-  if ((!isLocaleCatalogLoaded(lang) || !historicalLoaded(lang)) && readyLocale !== lang) {
+  if (((!isLocaleCatalogLoaded(lang) || !historicalLoaded(lang)) && readyLocale !== key) || !networkReadyForPath(path) || !localeDataReady(lang)) {
     if (failedLocale === lang) return <div className="locale-load-error" lang={lang} dir={getLocaleDirection(lang)} role="alert">{localeLoadErrors[lang]}</div>;
     return <div className="locale-loading" lang={lang} dir={getLocaleDirection(lang)} aria-busy="true">{getLocale(lang)?.nativeName}…</div>;
   }
@@ -1055,6 +1058,11 @@ function Router({ pathOverride }: { pathOverride?: string } = {}) {
   setTranslationReviewMode(rawPath.startsWith('/__localization-review/'));
   useHashFragmentNavigation(path);
   const lang = getLang(path);
+  useEffect(() => {
+    if (/^\/(?:internal|sign-in|sign-up|owner-demo)(?:\/|$)/.test(path)) return;
+    document.documentElement.lang = lang === 'it' ? 'it-IT' : lang;
+    document.documentElement.dir = getLocaleDirection(lang);
+  }, [path, lang]);
   const migratedSeriesPath=seriesRedirect(path);
   if(migratedSeriesPath) return <Redirect to={`${migratedSeriesPath}${typeof window==='undefined'?'':window.location.search+window.location.hash}`} replace />;
   const page = getPage(path);
@@ -1309,125 +1317,31 @@ function pageForEditorial(edition: EditorialActive): Page { return edition.kind 
 function PublicReleaseMetadata() {
   const [pathname] = useLocation();
   const active = useActiveEditorial();
+  const status = useEditorialStatus();
   useEffect(() => {
+    if (status !== 'verified') {
+      document.head.querySelectorAll('link[rel="canonical"], link[hreflang], script[type="application/ld+json"]').forEach(node => node.remove());
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow');
+      return;
+    }
     applyPublicReleaseMetadata(pathname, active);
-  }, [pathname, active]);
+  }, [pathname, active, status]);
   return null;
 }
 
 function App({ ssrPath, editorialActive }: { ssrPath?: string; editorialActive?: EditorialActive[] }) {
   const [, setHydrated] = useState(false);
   useEffect(() => { document.documentElement.dataset.hydrated = 'true'; setHydrated(true); }, []);
-  const pathname = ssrPath ?? window.location.pathname;
-  const needsAuth = /^\/(internal|sign-in|sign-up)(\/|$)/.test(pathname.slice(basePath.length));
-  return <QueryClientProvider client={queryClient}><TooltipProvider><EditorialRuntime initial={editorialActive}><WouterRouter base={basePath} ssrPath={ssrPath}><BrowserLanguageSuggestion />{needsAuth && clerkPubKey ? <ClerkProviderWithRoutes /> : <Router />}<PublicReleaseMetadata /><AnalyticsPreferences publicEditions={analyticsPublicEditions} preferenceEditions={cookiePreferenceEditions} /><Toaster /></WouterRouter></EditorialRuntime></TooltipProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><WouterRouter base={basePath} ssrPath={ssrPath}><EditorialRuntime initial={editorialActive}><BrowserLanguageSuggestion /><AuthBoundary /><PublicReleaseMetadata /><AnalyticsPreferences publicEditions={analyticsPublicEditions} preferenceEditions={cookiePreferenceEditions} /><NotificationAccess /></EditorialRuntime></WouterRouter></QueryClientProvider>;
 }
 
-function SignInPage() {
-  useEffect(() => {
-    document.title = 'Team sign in | Marenetto Build';
-    document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow, noarchive');
-  }, []);
-  return <div className="access-screen"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>;
+function AuthBoundary() {
+  const [pathname] = useLocation();
+  const needsAuth = /^\/(internal|sign-in|sign-up)(\/|$)/.test(pathname);
+  return <Suspense fallback={<div role="status" aria-busy="true">Loading…</div>}>
+    {needsAuth ? <PrivateProvider client={queryClient}><Router /></PrivateProvider> : <Router />}
+  </Suspense>;
 }
 export default App;
 
-function ClerkProviderWithRoutes() {
-  const [, setLocation] = useLocation();
-  if (!clerkPubKey) return <Router />;
-  return <ClerkProvider
-    publishableKey={clerkPubKey}
-    proxyUrl={clerkProxyUrl}
-    appearance={clerkAppearance}
-    signInUrl={`${basePath}/sign-in`}
-    signUpUrl={`${basePath}/sign-up`}
-    routerPush={(to) => setLocation(stripBase(to))}
-    routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
-  >
-    <ClerkQueryClientCacheInvalidator />
-    <Switch>
-      <Route path="/sign-in/*?" component={SignInPage} />
-      <Route path="/sign-up/*?" component={SignUpPage} />
-      <Route><Router /></Route>
-    </Switch>
-  </ClerkProvider>;
-}
-
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-function SignUpPage() {
-  useEffect(() => {
-    document.title = 'Create team account | Marenetto Build';
-    document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow, noarchive');
-  }, []);
-  return <div className="access-screen"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>;
-}
-
-const clerkAppearance = {
-  theme: shadcn,
-  cssLayerName: 'clerk',
-  options: {
-    logoPlacement: 'inside' as const,
-    logoLinkUrl: basePath || '/',
-    logoImageUrl: `${basePath}/favicon.svg`,
-  },
-  variables: {
-    colorPrimary: '#9a634c',
-    colorForeground: '#25302a',
-    colorMutedForeground: '#69716a',
-    colorDanger: '#b53c35',
-    colorBackground: '#f8f6f0',
-    colorInput: '#fffdfa',
-    colorInputForeground: '#25302a',
-    colorNeutral: '#d9d5ca',
-    fontFamily: 'Manrope, sans-serif',
-    borderRadius: '0.35rem',
-  },
-  elements: {
-    rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-[#f8f6f0] rounded-2xl w-[440px] max-w-full overflow-hidden',
-    card: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'text-[#25302a] font-semibold',
-    headerSubtitle: 'text-[#69716a]',
-    socialButtonsBlockButtonText: 'text-[#25302a]',
-    formFieldLabel: 'text-[#25302a]',
-    footerActionLink: 'text-[#9a634c]',
-    footerActionText: 'text-[#69716a]',
-    dividerText: 'text-[#69716a]',
-    logoBox: 'mx-auto',
-    socialButtonsBlockButton: 'border-[#d9d5ca] bg-[#fffdfa]',
-    formButtonPrimary: 'bg-[#25302a] text-white hover:bg-[#9a634c]',
-    formFieldInput: 'bg-[#fffdfa] text-[#25302a] border-[#d9d5ca]',
-    footerAction: 'bg-transparent',
-    dividerLine: 'bg-[#d9d5ca]',
-    alert: 'border-[#b53c35]',
-    otpCodeFieldInput: 'bg-[#fffdfa] text-[#25302a]',
-    formFieldRow: 'text-[#25302a]',
-    main: 'text-[#25302a]',
-  },
-};
-
-function ClerkQueryClientCacheInvalidator() {
-  const { addListener } = useClerk();
-  const prevUserIdRef = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
-        queryClient.clear();
-      }
-      prevUserIdRef.current = userId;
-    });
-    return unsubscribe;
-  }, [addListener]);
-  return null;
-}
-
-function stripBase(path: string): string {
-  return basePath && path.startsWith(basePath)
-    ? path.slice(basePath.length) || '/'
-    : path;
-}
-
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;

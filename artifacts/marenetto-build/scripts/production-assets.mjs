@@ -48,5 +48,7 @@ export async function checkProductionAssets(directory) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const count = await checkProductionAssets(new URL('../dist/', import.meta.url));
+  const { precompressAssets } = await import('./precompress-assets.mjs');
+  await precompressAssets(new URL('../dist/public/assets/', import.meta.url));
   console.log(`Production guard passed: ${count} text assets; no app fingerprints, tracker, internal paths or source maps (auth vendor preserved).`);
 }

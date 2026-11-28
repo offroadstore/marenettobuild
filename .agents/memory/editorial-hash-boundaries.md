@@ -40,6 +40,23 @@ a metadata adjustment would destroy that editorial continuity.
 **How to apply:** Verify both payloads independently, retain manuscript history,
 and let later approved content win over the earlier presentation.
 
+An authorized contact substitution in historical source files must not be
+implemented by regenerating their historical approval hashes. Bind the exact
+whole-file before/after bytes and substitution positions, reconstructing the
+old bytes only when checking the old digest.
+
+**Why:** The owner authorized replacing the retired public email, not approving
+other editorial changes. Reversing every occurrence of the new email would also
+alter occurrences that were already correct before the substitution.
+
+**How to apply:** Verify both complete file hashes and the exact recorded
+positions; fail on any other edit. Keep archival evidence outside the authorized
+source directories unchanged, and keep public snapshot transport revisions
+separate from editorial approval digests.
+Use the reconstructed exact original for immutable import evidence too, not
+just digest tests. Otherwise an idempotent importer can append a new body under
+an old source hash merely because the public contact was corrected.
+
 An exact release approval does not automatically authorize reconciling unmatched
 private imports. Obtain a separate, explicit decision for the enumerated cases
 before extending the accepted bases, and retain the old revisions.

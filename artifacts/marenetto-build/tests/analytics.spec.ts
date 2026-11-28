@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { runtimePolicy, runtimeDocument } from '../analytics-runtime/policy.mjs';
+import {publicEditorialFixture} from './public-editorial-fixture';
 const apiRequire = createRequire(resolve(import.meta.dirname, '../../api-server/package.json'));
 const { build } = apiRequire('esbuild');
 let bundle = '';
@@ -63,6 +64,7 @@ async function setup(page: Page, origin = 'https://analytics-test.example.com') 
     if (u.origin !== origin) { await route.abort(); return; }
     if (u.pathname === '/fixture.js') { await route.fulfill({ contentType: 'application/javascript', body: bundle }); return; }
     if (u.pathname === '/api/editorial/active') { await route.fulfill({ json: [] }); return; }
+    if (u.pathname === '/api/editorial/public') { await route.fulfill({json:publicEditorialFixture()});return; }
     if (u.pathname === '/api/monitoring/public') {
       if (!configAvailable) { await route.fulfill({ status: 503, json: { error: 'fixture unavailable' } }); return; }
       await route.fulfill({ json: { enabled: true, origin, runtimeOrigin, measurementId: 'G-FIXTURE123', privacyUrl: origin + '/privacy', privacyVersion: 'fixture-v1', expiresAt: new Date(Date.now() + 60000).toISOString() } }); return;

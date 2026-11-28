@@ -1,4 +1,6 @@
 /** Public rendering helpers contain no draft text or private review dossier. */
+import {readyVideo} from '../../../../lib/editorial-public/video.mjs';
+export {readyVideo} from '../../../../lib/editorial-public/video.mjs';
 export const seriesCardLabels = {
   it:['Edizione attiva','Leggi l’articolo'], en:['Active edition','Read the article'],
   de:['Aktuelle Fassung','Artikel lesen'], nl:['Actieve versie','Lees het artikel'],
@@ -22,16 +24,6 @@ export const seriesLabels = {
   da: ['Bygge i Cefalù og Madonie', 'Videoen er endnu ikke tilgængelig', 'Indstillinger for eksterne medier', 'Aktivér eksterne medier i cookieindstillingerne for at se videoen.', 'Talt sprog', 'Transskription', 'Ofte stillede spørgsmål', 'dette skal afklares med en kvalificeret fagperson i det konkrete tilfælde'],
 };
 export const sourceLabels = {it:'Fonti',en:'Sources',de:'Quellen',nl:'Bronnen',fr:'Sources',es:'Fuentes',pt:'Fontes',pl:'Źródła',ru:'Источники',sv:'Källor',no:'Kilder',da:'Kilder'};
-export function readyVideo(video) {
-  return Boolean(video && /^[A-Za-z0-9_-]{11}$/.test(video.youtubeId) &&
-    video.title?.trim() && video.description?.trim() && video.author?.trim() && video.rights?.trim() &&
-    /^\/media\/[\w/.-]+$/.test(video.thumbnail) && !video.thumbnail.includes('..') &&
-    /^\d{4}-\d{2}-\d{2}$/.test(video.uploadDate) &&
-    Number.isFinite(Date.parse(video.uploadDate)) && new Date(video.uploadDate).toISOString().slice(0, 10) === video.uploadDate &&
-    video.uploadDate <= new Date().toISOString().slice(0, 10) &&
-    /^[a-z]{2}$/.test(video.spokenLanguage) && /^[a-z]{2}$/.test(video.transcriptLanguage) &&
-    video.transcript?.trim() && video.transcriptReviewed === true);
-}
 export const embedURL = video => `https://www.youtube-nocookie.com/embed/${video.youtubeId}`;
 export function seriesStructuredData(edition, origin) {
   const content = edition.content, guide = content?.guide;

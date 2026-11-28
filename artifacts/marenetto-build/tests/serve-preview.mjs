@@ -2,6 +2,7 @@
 // Forward only immutable public images to the running API; never proxy lead,
 // authentication or private-file operations from the regression suite.
 import { createServer, request } from 'node:http';
+import { publicRevision } from '../../../lib/editorial-public/revision.mjs';
 
 const port = Number(process.env.PORT ?? 4188);
 const staticPort = port + 1;
@@ -19,6 +20,11 @@ createServer((req, res) => {
   if (['GET', 'HEAD'].includes(req.method) && pathname === '/api/editorial/active') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(req.method === 'HEAD' ? undefined : '[]');
+    return;
+  }
+  if (['GET', 'HEAD'].includes(req.method) && pathname === '/api/editorial/public') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ revision: publicRevision([]), active: [] }));
     return;
   }
   // This standalone test gateway has no /api artifact routing. Keep Places

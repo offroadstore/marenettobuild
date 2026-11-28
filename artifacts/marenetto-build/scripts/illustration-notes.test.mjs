@@ -25,9 +25,11 @@ test('the disclosure has explicit text for every supported page language', async
   assert.ok(Object.values(translations).every(text => text.length > 30));
 });
 
-test('image components contain no overlaid disclosures', async () => {
+test('image components retain individual AI captions without restoring retired overlay tags', async () => {
   const media = await readFile(new URL('src/components/home/Media.tsx', root), 'utf8');
-  assert.doesNotMatch(media, /figcaption|mb-media__tag|mbh-hero__tag|label-illustrative/);
+  assert.match(media,/ImageDisclosure/);
+  assert.match(media,/figcaption/);
+  assert.doesNotMatch(media, /mb-media__tag|mbh-hero__tag|label-illustrative/);
   const css = await readFile(new URL('src/styles/home.css', root), 'utf8');
   assert.doesNotMatch(css, /\.mb-media__tag|\.mbh-hero__tag/);
   const noteRule = (await readFile(new URL('src/styles/brand.css', root), 'utf8')).match(/\.site-shell \.footer p\.footer-image-note\s*\{([^}]+)\}/)?.[1];

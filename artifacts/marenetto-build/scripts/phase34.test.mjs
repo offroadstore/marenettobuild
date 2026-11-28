@@ -137,7 +137,7 @@ test('candidate production server serves new URLs indexably only on the authoris
     for (const entry of fresh) {
       const response = await fetch(server.origin + entry.path, { headers, redirect: 'manual' });
       assert.equal(response.status, 200, entry.path);
-      assert.equal(response.headers.get('x-robots-tag'), null, entry.path);
+      assert.equal(response.headers.get('x-robots-tag'), 'index, follow', entry.path);
       const html = await response.text();
       assert.equal(headValue(html, 'robots'), 'index, follow', entry.path);
       assert.equal(headValue(html, 'og:url'), `https://www.marenettobuild.com${entry.path}`);

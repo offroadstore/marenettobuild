@@ -32,7 +32,7 @@ test('real HTTP delivery: every edition, redirects, errors, indexing and canonic
       const response = await fetch(`${origin}${pathname}`);
       const html = await response.text();
       assert.equal(response.status, 200, pathname);
-      assert.match(html, /<div id="root"><(?:link|div|main|section)/, pathname);
+      assert.match(html, /<div id="root">(?:<!--\$-->)?<(?:link|div|main|section)/, pathname);
       assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1, pathname);
       assert.equal((html.match(/rel="canonical"/g) ?? []).length, 1, pathname);
       assert.match(html, /name="robots" content="noindex, nofollow"/, pathname);

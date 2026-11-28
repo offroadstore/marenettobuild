@@ -1,5 +1,7 @@
 import express, { type Express, type ErrorRequestHandler } from "express";
 import cors from "cors";
+import compression from "compression";
+import { headCompression, compressibleMime } from "../../../lib/http-transport/index.mjs";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
@@ -14,8 +16,11 @@ import {
 const app: Express = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
+// The upstream proxy may already encode a response; compression preserves it.
+// Register before routes, after the final JSON/HTML is produced by each handler.
+app.use(headCompression(compression({ threshold: 0, filter:(req,res)=>compressibleMime(req,res)&&compression.filter(req,res) })));
 
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options", "DENY");
@@ -23,8 +28,11 @@ app.use((_req, res, next) => {
   // Replit's HTTPS edge supplies HSTS in production; do not duplicate it.
   if (process.env.NODE_ENV !== "production") res.setHeader("Strict-Transport-Security", "max-age=86400");
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
-  res.setHeader(
-    process.env.MARENETTO_CSP_MODE === "enforce" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
+  // Clerk's opaque same-origin proxy can return provider workers/documents.
+  // Preserve its own upstream policy instead of intersecting it with the
+  // JSON API's form-action/frame policy. No other route gets this exception.
+  if (!req.path.startsWith(`${CLERK_PROXY_PATH}/`)) res.setHeader(
+    process.env.MARENETTO_CSP_MODE === "report-only" ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy",
     "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
   );
   next();

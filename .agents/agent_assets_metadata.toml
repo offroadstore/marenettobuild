@@ -1120,3 +1120,59 @@ mtime_ms = 1795690176976
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/87e4a9a9-d3c6-4fe4-9fee-ff5b9db3be74/1019a814-2b50-4ec5-a16a-e2a5683b9afe"
 storage_version_token = "1795690227030128"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "5uZH-uL6gnVhIO36s-Dqz"
+uri = "file://generated-artifacts/performance/delivery/rapporto-tecnico.html"
+type = "html"
+title = "Rapporto tecnico — pronto per republish"
+description = "Risultati, limiti delle prove, CSP e procedura di verifica dopo la pubblicazione del titolare."
+logical_id = "cfd244b6-c466-4bc9-ae17-16cbd487606f"
+content_hash = "sha256:767f291020d33a51c66a57a54374c566715c2d345d11bc83fa5d05936eb029fa"
+size = 21722
+mtime_ms = 1795832142461
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/cfd244b6-c466-4bc9-ae17-16cbd487606f/67caf6a7-9a77-4d43-b327-8cd80cf22cf6"
+storage_version_token = "1795832375552443"
+content_type = "text/html"
+
+[[outputs]]
+id = "ndQLQvb7yJj2F1p1hGuhC"
+uri = "file://generated-artifacts/performance/delivery/audit-per-url.csv"
+type = "table"
+title = "Audit SEO delle 1.099 URL"
+description = "Confronto prima/dopo, contenuti, canonical, lingue e ripristini dei dati strutturati."
+logical_id = "63000c9d-2c56-411f-bdd1-ca368be73823"
+content_hash = "sha256:5ac858f37688afa112c79d5a64bae606461154e264cb3ccddb24ba99d68478c6"
+size = 532265
+mtime_ms = 1795831950057
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/63000c9d-2c56-411f-bdd1-ca368be73823/85dd109f-aa6a-4096-abbc-bb8db799f432"
+storage_version_token = "1795832376359418"
+content_type = "text/csv"
+
+[[outputs]]
+id = "SHmu9dsWO2Nr3175I2VK3"
+uri = "file://generated-artifacts/performance/delivery/misure-prima-dopo.csv"
+type = "table"
+title = "Misure prima e dopo"
+description = "Byte HTML, JavaScript, CSS e trasferimento totale; misure mobili di laboratorio."
+logical_id = "f8fe7b80-8f0f-4d90-89c9-0865570acca9"
+content_hash = "sha256:0c0d18deaaa8dffdcf499a2b1719ea91bdbf73cfe5c9830464b50a27faacb65c"
+size = 1261
+mtime_ms = 1795832142465
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/f8fe7b80-8f0f-4d90-89c9-0865570acca9/d295da79-26bb-4ff9-b0a9-db87774e4039"
+storage_version_token = "1795832376970766"
+content_type = "text/csv"
+
+[[outputs]]
+id = "Uq--n4erjQYEdeSor4hnP"
+uri = "file://generated-artifacts/performance/delivery/evidenze-tecniche.zip"
+type = "unspecified"
+title = "Evidenze tecniche complete"
+description = "Risposte grezze ricostruibili, rete browser, test, inventario integrazioni e verifiche di integrità."
+logical_id = "1f6f51d6-d950-4450-a00f-4a7ed014900b"
+content_hash = "sha256:fa348b9d7cc17c53d44924b6ac5e05648ac1e44d065ffe8b47660bb9395a0c9e"
+size = 51447983
+mtime_ms = 1795832271055
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/1f6f51d6-d950-4450-a00f-4a7ed014900b/7a950aa5-f369-4db4-bd04-ac2c903057ef"
+storage_version_token = "1795832378102473"
+content_type = "application/octet-stream"

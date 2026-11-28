@@ -35,4 +35,6 @@ export interface EditorialGuide {
   /** @maxItems 15 */
   faq: EditorialFAQ[];
   video?: EditorialVideo;
+  /** Public-index availability signal; video details and transcript are returned only for the current page. */
+  readonly videoAvailable?: boolean;
 }

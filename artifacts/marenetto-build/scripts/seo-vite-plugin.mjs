@@ -18,6 +18,10 @@ export function seoPreviewPlugin() {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://preview.invalid');
         const pathname = url.pathname;
+        if (pathname.replace(/\/+$/, '') === '/contatos' && ['GET', 'HEAD'].includes(req.method)) {
+          res.writeHead(301, { Location: '/pt/contatti/' + url.search, 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex, nofollow' });
+          return res.end();
+        }
         const migrated=seriesRedirect(pathname);
         if(migrated&&['GET','HEAD'].includes(req.method)) {
           res.writeHead(301,{Location:migrated+url.search,'Cache-Control':'no-cache','X-Robots-Tag':'noindex, nofollow'});
@@ -55,18 +59,18 @@ export function seoPreviewPlugin() {
           const module = await server.ssrLoadModule('/src/entry-server.tsx');
           const blockedLocale = module.blockedPublicLocale(decodeURIComponent(pathname));
           if (blockedLocale) {
-            const { body } = await module.render(pathname, blockedLocale);
+            const { body } = await module.render(pathname, blockedLocale,[],new URL(req.url??'/','http://localhost').search);
             const template = await server.transformIndexHtml(pathname, await readFile(`${server.config.root}/index.html`, 'utf8'));
             const html = renderDocument(template, { edition: { locale: blockedLocale, state: 'draft' }, body, status: 404 });
             res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
             return res.end(req.method === 'HEAD' ? undefined : html);
           }
-          const active = await readActiveEditorial();
+          const active = await readActiveEditorial(pathname);
           const live = active.find(e => [e.path,...(e.aliases ?? [])].some(path => key(path) === key(pathname)));
           const dynamicLibrary = module.editions.find(e => key(e.path) === key(pathname) && ['articles','guides','search'].includes(e.id));
           if (live || (dynamicLibrary && active.some(e => e.kind === 'article' && e.locale === dynamicLibrary.locale))) {
             const locale = live?.locale ?? dynamicLibrary.locale;
-            const rendered = await module.render(pathname, locale, active);
+            const rendered = await module.render(pathname, locale, active,new URL(req.url??'/','http://localhost').search);
             const template = await server.transformIndexHtml(pathname, await readFile(`${server.config.root}/index.html`, 'utf8'));
             const status = live?.revisionId === 'withdrawn' ? 404 : 200;
             const edition = live ?? { ...dynamicLibrary, content: { seoTitle: dynamicLibrary.title, seoDescription: dynamicLibrary.description } };
@@ -78,7 +82,7 @@ export function seoPreviewPlugin() {
           const holding = original?.state === 'awaiting-confirmation' && original.kind !== 'article' && !original.editorialCorrection ? original : undefined;
           if (holding) {
             const pending = JSON.parse(await readFile(`${server.config.root}/src/content/pending-content.json`, 'utf8'));
-            const rendered = await module.render(pathname, holding.locale);
+            const rendered = await module.render(pathname, holding.locale,[],new URL(req.url??'/','http://localhost').search);
             const template = await server.transformIndexHtml(pathname, await readFile(`${server.config.root}/index.html`, 'utf8'));
             res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400' });
             return res.end(req.method === 'HEAD' ? undefined : withEditorialSnapshot(renderDocument(template, { edition: { ...holding, state: 'draft', description: pending[holding.locale] }, body: rendered.body, status: 503 }), active));
@@ -106,7 +110,7 @@ export function seoPreviewPlugin() {
           if (route.status === 308) { res.writeHead(308, { Location: `${route.target}${redirectQuery(url.search, route.target)}` }); return res.end(); }
           const candidate = pathname.split('/')[1];
           const locale = route.edition?.locale ?? (module.editions.some(e => e.locale === candidate) ? candidate : 'it');
-          const rendered = await module.render(pathname, locale, active);
+          const rendered = await module.render(pathname, locale, active,new URL(req.url??'/','http://localhost').search);
           const template = await server.transformIndexHtml(pathname, await readFile(`${server.config.root}/index.html`, 'utf8'));
           const html = renderDocument(template, {
             edition: route.edition ? { ...route.edition, ...rendered.metadata } : undefined, body: rendered.body, status: route.status,

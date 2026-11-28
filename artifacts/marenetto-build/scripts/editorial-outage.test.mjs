@@ -49,7 +49,9 @@ for (const viaProxy of [false, true]) {
       const html = await response.text();
       assert.equal(response.status, 200);
       assert.match(html, /<h1[\s>]/);
-      assert.match(html, /id="editorial-active">\[\]<\/script>/);
+      const snapshot = JSON.parse(html.match(/id="editorial-active">([\s\S]*?)<\/script>/)[1]);
+      assert.deepEqual(snapshot.detail, []);
+      assert.match(snapshot.revision, /^[a-f0-9]{64}$/);
       assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
       assert.equal(topology.requests, 1, 'cold startup checks editorial storage, not only API health');
       assert.deepEqual(await (await fetch(`${topology.origin}/api/editorial/active`)).json(), []);

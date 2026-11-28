@@ -6,7 +6,7 @@ const withdrawn = originals.find(row => row.locale === 'it' && row.kind === 'art
 test('cold private shell cannot reveal a withdrawn article while publication state is loading or unavailable', async ({ page }) => {
   let release!: () => void;
   const waiting = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/api/editorial/active', async route => {
+  await page.route('**/api/editorial/public*', async route => {
     await waiting;
     await route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Synthetic editorial outage"}' });
   });
@@ -29,13 +29,13 @@ test('cold private shell cannot reveal a withdrawn article while publication sta
 });
 
 test('a verified withdrawal marker also prevents client navigation from showing the historical body', async ({ page }) => {
-  await page.route('**/api/editorial/active', route => route.fulfill({
-    status: 200, contentType: 'application/json', body: JSON.stringify([{
+  await page.route('**/api/editorial/public*', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify({revision:'0'.repeat(64),active:[{
       identity:'synthetic-withdrawal',locale:'it',path:withdrawn.path,kind:'article',revisionId:'withdrawn',
       content:{title:'Contenuto ritirato',summary:'',body:'',contentLanguage:'it',category:'',tags:[],image:'',imageAlt:'',sources:[],seoTitle:'',seoDescription:''},
-    }]),
+    }]}),
   }));
-  const activeResponse = page.waitForResponse(response => response.url().endsWith('/api/editorial/active') && response.status() === 200);
+  const activeResponse = page.waitForResponse(response => response.url().includes('/api/editorial/public') && response.status() === 200);
   await openPage(page, '/owner-demo');
   // Wait for the real runtime request, rather than setting browser globals.
   await activeResponse;

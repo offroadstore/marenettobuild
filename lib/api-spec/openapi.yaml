@@ -498,6 +498,28 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/EditorialActive" }
+  /editorial/public:
+    get:
+      operationId: getPublicEditorial
+      parameters:
+        - in: query
+          name: path
+          schema: { type: string, maxLength: 2048 }
+          description: Include full public content for this path only; omit for a metadata index.
+        - in: query
+          name: revision
+          schema: { type: string, pattern: "^[a-f0-9]{64}$" }
+          description: Refuse a response from a different public snapshot.
+      responses:
+        "200":
+          description: Verified public index and optional current page, from one read; never private revisions.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EditorialPublicSnapshot" }
+        "409":
+          description: Snapshot changed; discard previously embedded detail and request a fresh page snapshot.
+        "503":
+          description: Publication state could not be verified.
   /historical-media/{asset}:
     get:
       operationId: getHistoricalMedia
@@ -1431,6 +1453,10 @@ components:
           maxItems: 15
           items: { $ref: "#/components/schemas/EditorialFAQ" }
         video: { $ref: "#/components/schemas/EditorialVideo" }
+        videoAvailable:
+          type: boolean
+          readOnly: true
+          description: Public-index availability signal; video details and transcript are returned only for the current page.
     EditorialFAQ:
       type: object
       required: [question, answer]
@@ -1567,6 +1593,14 @@ components:
           type: boolean
           description: Exact active revision has verified approval and activation events. Does not override withdrawals, source freshness, locale approval, or private exclusions.
         content: { $ref: "#/components/schemas/EditorialContent" }
+    EditorialPublicSnapshot:
+      type: object
+      required: [revision, active]
+      properties:
+        revision: { type: string, pattern: "^[a-f0-9]{64}$" }
+        active:
+          type: array
+          items: { $ref: "#/components/schemas/EditorialActive" }
     HealthStatus:
       type: object
       properties:

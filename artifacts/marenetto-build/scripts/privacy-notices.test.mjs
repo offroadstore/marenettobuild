@@ -87,7 +87,9 @@ test('preferences eligibility is independent of measurement across all public se
   assert.match(app,/analyticsPublicEditions = cookiePreferenceEditions\.filter/);
   const controls=await readFile(new URL('../src/components/AnalyticsPreferences.tsx',import.meta.url),'utf8');
   assert.match(controls,/!excludedPath\(path\).*safePath\(path, preferencePaths\)/);
-  assert.match(controls,/if \(!allowed \|\| !text \|\| isPreviewOrigin/,'unmeasured routes must not fetch or enable monitoring');
+  assert.match(controls,/if \(!runtimePath \|\| !text \|\| isPreviewOrigin/,'unmeasured routes must not fetch or enable monitoring');
+  assert.match(controls,/runtimePath=editorialStatus==='loading'&&safePath\(path,paths\)\?lastVerifiedPath\.current:allowed/,'only an already verified public location may survive a pending page-detail request');
+  assert.match(controls,/if\(editorialStatus!=='loading'\)lastVerifiedPath\.current=allowed/,'a failed verification must clear the last permitted location');
 });
 test('owner can export only the selected callback without persisting or mutating it',async()=>{
   const {callRequestExport}=await vite.ssrLoadModule('/src/lib/call-request-export.ts');

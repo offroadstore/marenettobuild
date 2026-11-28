@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CallAdvertisingConversions } from '../src/lib/analytics/call-conversions.ts';
-import { AnalyticsRuntime } from '../src/lib/analytics/runtime.ts';
+import { build } from 'esbuild';
+const compiled=await build({stdin:{contents:"export {CallAdvertisingConversions} from './src/lib/analytics/call-conversions.ts'; export {AnalyticsRuntime} from './src/lib/analytics/runtime.ts';",resolveDir:new URL('../',import.meta.url).pathname,loader:'ts'},bundle:true,write:false,platform:'node',format:'esm'});
+const {CallAdvertisingConversions,AnalyticsRuntime}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 
 test('advertising is absent by default, blocked without specific consent, synthetic-safe, PII-free and deduplicated', () => {
   const runtime = new CallAdvertisingConversions(), events = [];

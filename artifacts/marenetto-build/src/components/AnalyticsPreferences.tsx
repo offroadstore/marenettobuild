@@ -30,7 +30,7 @@ export function AnalyticsPreferences({ publicEditions, preferenceEditions = publ
   const [custom, setCustom] = useState(false);
   const [statistics, setStatistics] = useState(false), [marketing, setMarketing] = useState(false);
   const [externalMedia, setExternalMedia] = useState(false);
-  const realVideo = active.some(e => e.revisionId !== 'withdrawn' && readyVideo(e.content.guide?.video));
+  const realVideo = active.some(e => e.revisionId !== 'withdrawn' && (e.content.guide?.videoAvailable===true||readyVideo(e.content.guide?.video)));
   const [storageError, setStorageError] = useState(false);
   const storageBlocked = useRef(false);
   const [open, setOpen] = useState(false);
@@ -48,6 +48,12 @@ export function AnalyticsPreferences({ publicEditions, preferenceEditions = publ
     [...preferenceEditions, ...legalPages].flatMap(e => [e.path, encodeURI(e.path)]),
   ), [preferenceEditions]);
   const allowed = editorialStatus === 'verified' ? safePath(path, paths) : null;
+  const lastVerifiedPath=useRef<string|null>(null);
+  if(editorialStatus!=='loading')lastVerifiedPath.current=allowed;
+  // Do not tear down/reload a consented SDK for a coherent page-detail read.
+  // Keep its previous public location until the new page is verified; excluded
+  // paths, failed reads and consent withdrawal still stop it immediately.
+  const runtimePath=editorialStatus==='loading'&&safePath(path,paths)?lastVerifiedPath.current:allowed;
   const locale = active.find(e => [e.path, encodeURI(e.path)].includes(path))?.locale ?? preferenceEditions.find(e => [e.path, encodeURI(e.path)].includes(path))?.locale ?? path.match(/^\/([a-z]{2})\//)?.[1] ?? 'it';
   const text = analyticsCopy[locale];
   const categories = categoryCopy[locale];
@@ -80,7 +86,7 @@ export function AnalyticsPreferences({ publicEditions, preferenceEditions = publ
   }, []);
 
   useEffect(() => {
-    if (!allowed || !text || isPreviewOrigin(window.location.origin)) { browserAnalytics()?.navigate(null); setConfig(null); return; }
+    if (!runtimePath || !text || isPreviewOrigin(window.location.origin)) { browserAnalytics()?.navigate(null); setConfig(null); return; }
     let alive = true, generation = 0;
     let expiry: ReturnType<typeof setTimeout>;
     const refresh = async () => {
@@ -97,7 +103,7 @@ export function AnalyticsPreferences({ publicEditions, preferenceEditions = publ
     const timer = setInterval(refresh, 30000);
     window.addEventListener('focus', refresh);
     return () => { alive = false; clearInterval(timer); clearTimeout(expiry); window.removeEventListener('focus', refresh); };
-  }, [allowed, text, visible]);
+  }, [runtimePath, text, visible]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -131,11 +137,11 @@ export function AnalyticsPreferences({ publicEditions, preferenceEditions = publ
   useEffect(() => {
     const runtime = browserAnalytics(), meta = browserMarketing();
     runtime?.configure(config);
-    runtime?.navigate(available ? allowed : null);
+    runtime?.navigate(available ? runtimePath : null);
     runtime?.consent(available && choice?.statistics && enabled ? 'accepted' : 'rejected');
-    meta?.navigate(available ? allowed : null);
+    meta?.navigate(available ? runtimePath : null);
     meta?.consent(Boolean(available && choice?.marketing));
-  }, [choice, available, allowed, config, enabled]);
+  }, [choice, available, runtimePath, config, enabled]);
 
   // Stop BEFORE history changes into an excluded/unknown route; React effects
   // alone run too late to stop an already loaded provider's background timers.
@@ -156,7 +162,7 @@ export function AnalyticsPreferences({ publicEditions, preferenceEditions = publ
     const back = () => check(window.location.href);
     const clicks = (event: MouseEvent) => {
       const element = event.target instanceof Element ? event.target.closest('a') : null;
-      if (!element || !safePath(window.location.pathname, paths)) return;
+      if (!element || editorialStatus!=='verified' || !safePath(window.location.pathname, paths)) return;
       const href = element.getAttribute('href') ?? '';
       const channel = /^tel:/i.test(href) ? 'phone' : /^mailto:/i.test(href) ? 'email' : /^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i.test(href) ? 'whatsapp' : null;
       if (channel) { browserAnalytics()?.contact(channel); browserMarketing()?.contact(); }
@@ -168,7 +174,7 @@ export function AnalyticsPreferences({ publicEditions, preferenceEditions = publ
       if (history.replaceState === wrappedReplace) history.replaceState = replace;
       window.removeEventListener('popstate', back); document.removeEventListener('click', clicks, true);
     };
-  }, [paths]);
+  }, [paths,editorialStatus]);
   useEffect(() => () => { browserAnalytics()?.navigate(null); browserMarketing()?.navigate(null); }, []);
 
   const choose = (stats: boolean, ads: boolean, media: boolean) => {

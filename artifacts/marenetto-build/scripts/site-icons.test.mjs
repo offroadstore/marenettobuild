@@ -124,7 +124,7 @@ test('real production GET/HEAD through gateway: bytes, MIME, cache, indexing, er
       const headers = publicIndexing ? { 'x-forwarded-host': 'www.marenettobuild.com', 'x-forwarded-proto': 'https' } : {};
       for (const [url, policy] of siteIconResources) {
         for (const method of ['GET', 'HEAD']) {
-          const response = await fetch(topology.origin + url, { method, headers });
+          const response = await fetch(topology.origin + url, { method, headers:{...headers,'accept-encoding':'identity'} });
           const body = Buffer.from(await response.arrayBuffer());
           assert.equal(response.status, 200, url);
           assert.equal(response.headers.get('content-type'), policy.type);

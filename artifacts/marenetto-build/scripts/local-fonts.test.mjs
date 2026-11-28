@@ -66,7 +66,7 @@ test('one targeted preload respects locale, private routes and artifact base', (
 test('CSP removes only font providers without changing mode or other services', () => {
   const headers = new Map();
   setWebSecurityHeaders({ setHeader: (name, value) => headers.set(name, value) });
-  const name = process.env.MARENETTO_CSP_MODE === 'enforce' ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
+  const name = process.env.MARENETTO_CSP_MODE === 'report-only' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
   assert.ok(headers.has(name));
   assert.doesNotMatch(headers.get(name), remote);
   assert.ok(headers.get(name).includes("font-src 'self';"));

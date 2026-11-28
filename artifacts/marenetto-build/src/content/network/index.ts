@@ -1,102 +1,72 @@
-import it from './it';
-import en from './en';
-import de from './de';
-import nl from './nl';
-import fr from './fr';
-import es from './es';
-import pt from './pt';
-import pl from './pl';
-import ru from './ru';
-import sv from './sv';
-import no from './no';
-import da from './da';
-import ar from './ar';
-import reviewsJSON from './reviews.json';
-import arabicReviewsJSON from './reviews-ar.json';
-import imagesJSON from './images.json';
-import { NETWORK_IDS, type NetworkCopy, type NetworkId } from './types';
-import { networkSourcesFor } from './sources';
-import { regulatoryNotice } from './regulatory-notice';
+import type { NetworkCopy, NetworkId } from './types';
+import type { NetworkPageRecord, NetworkImage } from './source';
 export { NETWORK_IDS } from './types';
 export type { NetworkCopy, NetworkId } from './types';
+export type { NetworkPageRecord, NetworkImage } from './source';
 
-export const NETWORK_COPY: Record<string, NetworkCopy> = { it, en, de, nl, fr, es, pt, pl, ru, sv, no, da, ar };
+// Verification and its complete manuscripts remain on the server. This client
+// index is derived by the normal build, never an authoring/approval command.
+type Source = typeof import('./source');
+type Metadata = {
+  pages: NetworkPageRecord[]; publicPages: NetworkPageRecord[];
+  copy: Record<string, NetworkCopy>; images: NetworkImage[];
+  reviews: Source['networkReviews']; related: Record<NetworkId, NetworkId[]>;
+};
+let source: Source | undefined;
+const metadata: Metadata = await (async () => {
+  const response = await fetch(new URL('../../../../../generated-artifacts/editorial/network-runtime.json', import.meta.url));
+  if (!response.ok) throw Error('Indice pubblico della rete non disponibile.');
+  return response.json();
+})();
+export const NETWORK_COPY = metadata.copy;
 export const NETWORK_LOCALES = Object.keys(NETWORK_COPY);
-export const networkCopy = (locale: string) => {
-  const copy = NETWORK_COPY[locale];
-  if (!copy) throw new Error(`Missing network locale: ${locale}`);
+export const NETWORK_PAGES = metadata.pages;
+export const NETWORK_PUBLIC_PAGES = metadata.publicPages;
+export let networkReviews = metadata.reviews;
+export let networkImageInventory = metadata.images;
+export const networkCopy = (locale: string): NetworkCopy => {
+  const copy = source?.networkCopy(locale) ?? NETWORK_COPY[locale];
+  if (!copy) throw Error(`Missing network locale: ${locale}`);
   return copy;
 };
-const roots: Record<string, string> = {
-  it: 'rete-professionisti', en: 'professional-network', de: 'fachleute-netzwerk',
-  nl: 'netwerk-vakmensen', fr: 'reseau-professionnels', es: 'red-profesionales',
-  pt: 'rede-profissionais', pl: 'siec-specjalistow', ru: 'set-specialistov',
-  sv: 'natverk-yrkespersoner', no: 'nettverk-fagfolk', da: 'netvaerk-fagfolk', ar: 'professional-network',
-};
+export const networkPageByPath = (path: string) => NETWORK_PAGES.find(page => page.path === path.replace(/\/+$/, ''));
 export const networkPath = (locale: string, id: NetworkId = 'network') => {
-  const article = networkCopy(locale).articles[id];
-  return `${locale === 'it' ? '' : `/${locale}`}/${roots[locale]}${id === 'network' ? '' : `/${article.slug}`}`;
+  const page = NETWORK_PAGES.find(page => page.locale === locale && page.id === id);
+  if (!page) throw Error(`Missing network path: ${locale}:${id}`);
+  return page.path;
 };
 export const networkPreviewPath = (locale: string, id: NetworkId = 'network') => `/__network-review/${locale}/${id}`;
-export type NetworkPageRecord = { id: NetworkId; locale: string; path: string; title: string; description: string };
-export const NETWORK_PAGES: NetworkPageRecord[] = NETWORK_LOCALES.flatMap(locale =>
-  NETWORK_IDS.map(id => {
-    const a = networkCopy(locale).articles[id];
-    return { id, locale, path: networkPath(locale, id), title: a.seoTitle, description: a.description };
-  }));
-export const networkPageByPath = (path: string) => NETWORK_PAGES.find(page => page.path === path.replace(/\/+$/, ''));
 export const networkPreviewPage = (path: string) => {
   const match = path.match(/^\/__network-review\/([a-z]{2})\/([a-z]+)\/?$/);
   return match ? NETWORK_PAGES.find(page => page.locale === match[1] && page.id === match[2]) : undefined;
 };
-
-export type NetworkImage = {
-  id: NetworkId; n: number; src: string; srcSet: string; width: number; height: number;
-  sha256: string; prompt: string; generatedAt: string;
-  review: 'pending' | 'accepted'; reviewEvidence?: string;
+export const networkPublic = (page: NetworkPageRecord) => source ? source.networkPublic(page) : NETWORK_PUBLIC_PAGES.some(publicPage => publicPage.path === page.path);
+export const networkImages = (id: NetworkId) => source ? source.networkImages(id) : networkImageInventory.filter(image => image.id === id).sort((a, b) => a.n - b.n);
+export const networkRelated = (id: NetworkId) => source ? source.networkRelated(id) : metadata!.related[id];
+export const networkRevisionPayload = (page: NetworkPageRecord) => {
+  if (!source) throw Error('Le prove complete della revisione richiedono il caricamento dell’area editoriale.');
+  return source.networkRevisionPayload(page);
 };
-export const networkImageInventory = imagesJSON as NetworkImage[];
-export const networkImages = (id: NetworkId) => networkImageInventory.filter(image => image.id === id).sort((a, b) => a.n - b.n);
-
-const related: Record<NetworkId, NetworkId[]> = {
-  network: NETWORK_IDS.filter(id => id !== 'network'), design: ['network', 'buying', 'ground'],
-  systems: ['comfort', 'design', 'outdoors'], comfort: ['systems', 'bespoke', 'glazing'],
-  roofs: ['glazing', 'stone', 'design'], ground: ['design', 'outdoors', 'systems'],
-  outdoors: ['ground', 'roofs', 'craft'], glazing: ['roofs', 'comfort', 'bespoke'],
-  craft: ['bespoke', 'roofs', 'stone'], stone: ['design', 'roofs', 'bespoke'],
-  bespoke: ['comfort', 'craft', 'glazing'], buying: ['design', 'network', 'stone'],
+let fullLoading: Promise<void> | undefined;
+export function loadNetworkSource() {
+  return fullLoading ??= import('./source').then(module => { source = module; Object.assign(NETWORK_COPY, module.NETWORK_COPY); networkReviews = module.networkReviews; networkImageInventory = module.networkImageInventory; });
+}
+const loaded = new Set<string>();
+const loading = new Map<string, Promise<void>>();
+const loaders = import.meta.glob<{ default: NetworkCopy }>(['./it.ts','./en.ts','./de.ts','./nl.ts','./fr.ts','./es.ts','./pt.ts','./pl.ts','./ru.ts','./sv.ts','./no.ts','./da.ts','./ar.ts']);
+export async function loadNetworkForPath(path: string) {
+  if (source) return;
+  const preview = networkPreviewPage(path), page = preview ?? networkPageByPath(path);
+  if (!page || (!preview && !networkPublic(page)) || loaded.has(page.locale)) return;
+  let promise = loading.get(page.locale);
+  if (!promise) {
+    promise = loaders[`./${page.locale}.ts`]().then(module => { NETWORK_COPY[page.locale] = module.default; loaded.add(page.locale); });
+    loading.set(page.locale, promise);
+    promise.catch(() => loading.delete(page.locale));
+  }
+  await promise;
+}
+export const networkReadyForPath = (path: string) => {
+  const preview = networkPreviewPage(path), page = preview ?? networkPageByPath(path);
+  return !!source || !page || (!preview && !networkPublic(page)) || loaded.has(page.locale);
 };
-export const networkRelated = (id: NetworkId) => related[id];
-
-type Evidence = { reviewer: string; at: string; evidence: string };
-type NetworkReview = {
-  // Exact serialized snapshot: an edit to any dependency revokes eligibility.
-  reviewedContent: string; createdAt: string; modifiedAt: string; publishedAt?: string;
-  checks: { seo: Evidence; linguistic: Evidence; technical: Evidence; ai: Evidence };
-};
-export const networkReviews = { ...reviewsJSON, ...arabicReviewsJSON } as Record<string, NetworkReview>;
-export function networkRevisionPayload(page: NetworkPageRecord) {
-  const { articles, ...shared } = networkCopy(page.locale);
-  return JSON.stringify({ page, shared, article: articles[page.id], notice: regulatoryNotice(page.locale), sources: networkSourcesFor(page.id), images: networkImages(page.id) });
-}
-function networkEditionVerified(page: NetworkPageRecord) {
-  const record = networkReviews[`${page.locale}:${page.id}`];
-  const images = networkImages(page.id);
-  if (!record || record.reviewedContent !== networkRevisionPayload(page)) return false;
-  if (images.length !== (page.id === 'network' ? 1 : 3) || images.some(image => image.review !== 'accepted' || !image.reviewEvidence)) return false;
-  return [record.createdAt, record.modifiedAt].every(value => /^\d{4}-\d{2}-\d{2}/.test(value) && Number.isFinite(Date.parse(value))) &&
-    ['seo', 'linguistic', 'technical', 'ai'].every(key => {
-      const e = record.checks?.[key as keyof NetworkReview['checks']];
-      return e && e.reviewer.trim() && e.evidence.trim() && Number.isFinite(Date.parse(e.at));
-    });
-}
-export function networkPublic(page: NetworkPageRecord) {
-  // A locale is released as a coherent cluster. Related links must not lead
-  // from a verified article to an unreviewed draft, even in a partial release.
-  const cluster = NETWORK_PAGES.filter(candidate => candidate.locale === page.locale);
-  return cluster.length === NETWORK_IDS.length && cluster.every(networkEditionVerified);
-}
-
-/** Only eligible editions reach the normal public inventory; no bulk approval
- * of existing languages can promote these drafts accidentally. */
-export const NETWORK_PUBLIC_PAGES = NETWORK_PAGES.filter(networkPublic);

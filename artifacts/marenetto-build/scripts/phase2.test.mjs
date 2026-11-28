@@ -4,8 +4,9 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { publicEditions, alternateLinks } from './public-release.mjs';
 import { hasTranslationApproval, mergeActiveMetadata } from '../src/localization/public-seo.mjs';
+import { readHistoricalEmailSource } from './email-source-authorization.mjs';
 
-const read = async file => JSON.parse(await readFile(new URL(file, import.meta.url), 'utf8'));
+const read = async file => JSON.parse(await readHistoricalEmailSource(new URL(file, import.meta.url).pathname));
 const { records } = await read('../src/localization/phase2/inventory.json');
 const supplemental = (await read('../src/localization/phase2/supplemental.json')).records;
 const allRecords = [...records, ...supplemental];

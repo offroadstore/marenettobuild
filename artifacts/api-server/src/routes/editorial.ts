@@ -5,6 +5,8 @@ import { requireInternalAccess, requirePermission } from '../middlewares/interna
 import { EditorialError, revision, transition, validateContent, publicContent, reviewedRevision, event } from '../lib/editorial-content';
 import { ensureEditorial, editorialLocales, allRows, publicRows, detail, getRow, normalizedPath, reservedPath, isCatalogPath, sourceFor, summary, withEditorialLock, type Row } from '../lib/editorial-store';
 import { assertNetworkActivation, publicEditionPath } from '../lib/editorial-store';
+import { publicIndex, publicPage } from '../../../../lib/editorial-public/index.mjs';
+import { publicRevision } from '../../../../lib/editorial-public/revision.mjs';
 
 const router: IRouter = Router();
 const handler = (fn: (req: Request, res: Response) => Promise<void>) => async (req: Request, res: Response, _next: NextFunction): Promise<void> => {
@@ -18,7 +20,7 @@ const handler = (fn: (req: Request, res: Response) => Promise<void>) => async (r
     res.status(503).json({ error: 'Archivio editoriale non disponibile. Verificare database e migrazione editoriale; nessun salvataggio simulato.' });
   }
 };
-router.get('/editorial/active', handler(async (_req, res) => {
+async function activeSnapshot() {
   const rows = await publicRows();
   const active = rows.flatMap<EditorialActive>(row => {
     const rev = row.data.revisions.find(rev => rev.id === row.data.activeRevisionId);
@@ -30,7 +32,24 @@ router.get('/editorial/active', handler(async (_req, res) => {
       ...(activation ? { activatedAt: activation.at } : {}),
     }] : row.data.withdrawn ? [{ aliases: row.data.aliases ?? [], identity: row.identity, locale: row.locale, path, kind: row.kind, revisionId: 'withdrawn', content: { title: 'Contenuto ritirato', summary: '', body: '', sources: [], category: '', tags: [], image: '', imageAlt: '', seoTitle: '', seoDescription: '', contentLanguage: row.locale } }] : [];
   });
-  res.json(GetActiveEditorialResponse.parse(active));
+  return GetActiveEditorialResponse.parse(active);
+}
+router.get('/editorial/active', handler(async (_req, res) => {
+  res.json(await activeSnapshot());
+}));
+router.get('/editorial/public', handler(async (req, res) => {
+  const path = req.query.path;
+  const expected = req.query.revision;
+  if ((path !== undefined && (typeof path !== 'string' || !path.startsWith('/') || path.length > 2048)) ||
+      (expected !== undefined && (typeof expected !== 'string' || !/^[a-f0-9]{64}$/.test(expected)))) {
+    res.status(400).json({ error: 'Invalid public snapshot request.' }); return;
+  }
+  const active = await activeSnapshot();
+  const revision = publicRevision(active);
+  if (expected && expected !== revision) {
+    res.status(409).json({ error: 'Publication state changed.' }); return;
+  }
+  res.json({ revision, active: typeof path === 'string' ? publicPage(active, path) : publicIndex(active) });
 }));
 router.use('/internal/editorial', requireInternalAccess, requirePermission('cms:read'));
 router.get('/internal/editorial', handler(async (_req, res) => {

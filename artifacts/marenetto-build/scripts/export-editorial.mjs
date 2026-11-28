@@ -4,6 +4,10 @@ import path from 'node:path';
 import { buildSeriesDrafts } from '../../../scripts/series-drafts.mjs';
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
+import { verifyEmailSources, readHistoricalEmailSource } from './email-source-authorization.mjs';
+import { networkRuntimeMetadata } from './network-runtime-export.mjs';
+import { exportLocaleData } from './locale-data-assets.mjs';
+await verifyEmailSources();
 const root = path.resolve(import.meta.dirname, '..');
 const output=path.resolve(root,'../../generated-artifacts/editorial');
 await mkdir(output,{recursive:true});
@@ -16,16 +20,21 @@ process.env.BASE_PATH ||= '/';
 process.env.NODE_ENV = 'production';
 const vite = await createServer({ configFile: path.join(root, 'vite.config.ts'), optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, watch: null }, appType: 'custom' });
 try {
+  const network = await vite.ssrLoadModule('/src/content/network/source.ts');
+  await writeFile(path.join(output,'network-runtime.json'), JSON.stringify(networkRuntimeMetadata(network)));
+  await exportLocaleData(vite,root,path.join(output,'locale-data'));
   const { exportEditorialCatalog, exportSeriesContext } = await vite.ssrLoadModule('/src/content/editorial-export.ts');
   const catalog = await exportEditorialCatalog();
   catalog.seriesContext = exportSeriesContext();
   catalog.seriesDrafts = await buildSeriesDrafts(catalog.records, catalog.seriesContext);
   catalog.seriesRelease = JSON.parse(await readFile(path.resolve(root, '../../docs/editorial/costruire-cefalu-madonie/owner-release.json'), 'utf8'));
-  const inventory = JSON.parse(await readFile(path.join(root,'src/content/historical/index.json'),'utf8'));
+  // Public rendering uses the authorized contact substitution. Immutable
+  // documentary originals must retain their historical bytes and source hash.
+  const inventory = JSON.parse(await readHistoricalEmailSource('src/content/historical/index.json'));
   const updates = JSON.parse(await readFile(path.join(root,'src/content/historical-source-updates.json'),'utf8'));
   const originals = {};
   for (const locale of catalog.locales) {
-    try { Object.assign(originals, JSON.parse(await readFile(path.join(root, `src/content/historical/${locale}.json`), 'utf8'))); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    try { Object.assign(originals, JSON.parse(await readHistoricalEmailSource(`src/content/historical/${locale}.json`))); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   for (const record of catalog.records) {
     if (record.originalKey) {

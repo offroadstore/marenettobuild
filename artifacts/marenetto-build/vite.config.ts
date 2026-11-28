@@ -7,6 +7,10 @@ import { defineConfig } from 'vite';
 import { seoPreviewPlugin } from './scripts/seo-vite-plugin.mjs';
 import { validatePublicHosts } from './scripts/public-host-policy.mjs';
 import publicHosts from './src/config/public-hosts.json';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { publicDataAssets } from './scripts/public-data-assets.mjs';
+import { localeDataAssets } from './scripts/locale-data-assets.mjs';
+import { networkServer } from './scripts/network-server-plugin.mjs';
 
 const rawPort = process.env.PORT;
 
@@ -84,6 +88,20 @@ export default defineConfig(async ({ command, mode }) => {
   // each other's optimized React runtime (development vs SSR production).
   cacheDir: path.resolve(import.meta.dirname, `node_modules/.vite/${port}`),
   plugins: [
+    networkServer(import.meta.dirname),
+    publicDataAssets(import.meta.dirname),
+    localeDataAssets(import.meta.dirname),
+    {
+      name: 'public-chunk-evidence',
+      async generateBundle(options, bundle) {
+        const directory = path.resolve(import.meta.dirname, '../../generated-artifacts/performance');
+        await mkdir(directory, { recursive: true });
+        await writeFile(path.join(directory, options.entryFileNames === 'entry-server.mjs' ? 'server-chunks.json' : 'client-chunks.json'), JSON.stringify(Object.values(bundle).filter(item => item.type === 'chunk').map(chunk => ({
+          file: chunk.fileName, entry: chunk.isEntry, imports: chunk.imports, dynamicImports: chunk.dynamicImports,
+          modules: Object.entries(chunk.modules).map(([file, value]) => ({ file: path.relative(import.meta.dirname, file), bytes: value.renderedLength })).sort((a, b) => b.bytes - a.bytes),
+        })), null, 2));
+      },
+    },
     seoPreviewPlugin(),
     localizationDraftPlugin(),
     react(),
@@ -119,6 +137,11 @@ export default defineConfig(async ({ command, mode }) => {
   },
   root: path.resolve(import.meta.dirname),
   build: {
+    // JSON is fetched as data under connect-src 'self'; never turn a small
+    // record into a data: fetch that would require weakening the CSP.
+    assetsInlineLimit: (filename) => filename.endsWith('.json') ? false : undefined,
+    target: 'esnext',
+    cssCodeSplit: false,
     // Never publish client source code or debugging maps.
     sourcemap: false,
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
@@ -130,13 +153,17 @@ export default defineConfig(async ({ command, mode }) => {
         onlyExplicitManualChunks: true,
         manualChunks(id: string) {
           if (id.includes('/node_modules/@clerk/')) return 'clerk-vendor';
-          if (id.includes('/node_modules/')) return 'vendor';
+          // Let Rollup keep private-only dependencies out of shared chunks.
+          if (/\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:react|react-dom|scheduler)\//.test(id)) return 'react-vendor';
         },
       },
     },
   },
   server: {
-    proxy: { '/api/editorial/active': { target: process.env.EDITORIAL_API_ORIGIN ?? 'http://localhost:80', changeOrigin: true } },
+    proxy: {
+      '/api/editorial/active': { target: process.env.EDITORIAL_API_ORIGIN ?? 'http://localhost:80', changeOrigin: true },
+      '/api/editorial/public': { target: process.env.EDITORIAL_API_ORIGIN ?? 'http://localhost:80', changeOrigin: true },
+    },
     port,
     strictPort: true,
     host: '0.0.0.0',

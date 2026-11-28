@@ -3,6 +3,8 @@ import { SITE_ICON_HEAD } from './site-icons.mjs';
 import { seriesStructuredData } from '../src/content/series-public.mjs';
 import { SEO_ORIGIN } from './seo-document.mjs';
 import { commercialEntries } from '../src/content/commercial-release.mjs';
+import { matchesPath } from '../../../lib/editorial-public/index.mjs';
+import { publicRevision } from '../../../lib/editorial-public/revision.mjs';
 // Only server-side configuration. Browser requests still use the shared /api
 // route. Production must name this revision's API service (or internal proxy),
 // never a public domain which could still serve the previous deployment.
@@ -27,28 +29,32 @@ function unavailable(reason, status) {
   error.reason = reason;
   return error;
 }
-export async function readActiveEditorial() {
+const verifiedRevisions=new WeakMap();
+export async function readActiveEditorial(pagePath) {
   let origin;
   try { origin = editorialOrigin(); }
   catch { throw unavailable('configuration'); }
   let response;
   try {
-    response = await fetch(`${origin}/api/editorial/active`, { signal: AbortSignal.timeout(5000), cache: 'no-store', redirect: 'manual' });
+    const query=typeof pagePath==='string'?'?'+new URLSearchParams({path:pagePath}):'';
+    response = await fetch(`${origin}/api/editorial/public${query}`, { signal: AbortSignal.timeout(5000), cache: 'no-store', redirect: 'manual' });
     if (!response.ok) {
       await response.body?.cancel();
       throw unavailable('http_status', response.status);
     }
-    let active;
-    try { active = await response.json(); }
+    let envelope;
+    try { envelope = await response.json(); }
     catch (error) {
       if (error.name === 'SyntaxError') throw unavailable('invalid_json');
       throw error;
     }
-    if (!Array.isArray(active) || !active.every(e => e && typeof e.path === 'string' && typeof e.locale === 'string'
+    const active=envelope?.active;
+    if (!/^[a-f0-9]{64}$/.test(envelope?.revision??'') || !Array.isArray(active) || !active.every(e => e && typeof e.path === 'string' && typeof e.locale === 'string'
       && typeof e.revisionId === 'string' && typeof e.kind === 'string' && e.content && typeof e.content === 'object'
       && (!e.aliases || (Array.isArray(e.aliases) && e.aliases.every(alias => typeof alias === 'string'))))) {
       throw unavailable('invalid_snapshot');
     }
+    verifiedRevisions.set(active,envelope.revision);
     return active;
   } catch (error) {
     if (error.code === 'EDITORIAL_UNAVAILABLE') throw error;
@@ -57,7 +63,10 @@ export async function readActiveEditorial() {
 }
 export const editorialUnavailableHTML = `<!doctype html><html lang="it" dir="ltr"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Contenuti temporaneamente non disponibili</title>${SITE_ICON_HEAD}</head><body><main><h1>Contenuti temporaneamente non disponibili</h1><p>Non possiamo verificare quali revisioni sono attive. Riprova tra poco: nessuna copia precedente viene ripubblicata.</p></main></body></html>`;
 export function withEditorialSnapshot(html, active) {
-  return html.replace('</head>', `<script type="application/json" id="editorial-active">${JSON.stringify(active).replaceAll('<','\\u003c')}</script></head>`);
+  const canonical = html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1];
+  const path = canonical ? new URL(canonical, 'https://www.marenettobuild.com').pathname : '/';
+  const snapshot = { revision: verifiedRevisions.get(active)??publicRevision(active), path, detail: active.filter(entry => matchesPath(entry, path)) };
+  return html.replace('</head>', `<script type="application/json" id="editorial-active">${JSON.stringify(snapshot).replaceAll('<','\\u003c')}</script></head>`);
 }
 export function editorialDocument(template, rendered, edition, active, status = 200) {
   const released = commercialEntries(active).find(entry=>key(entry.path)===key(edition?.path??''));

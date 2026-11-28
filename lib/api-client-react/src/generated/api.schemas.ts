@@ -783,6 +783,8 @@ export interface EditorialGuide {
   /** @maxItems 15 */
   faq: EditorialFAQ[];
   video?: EditorialVideo;
+  /** Public-index availability signal; video details and transcript are returned only for the current page. */
+  readonly videoAvailable?: boolean;
 }
 
 export interface EditorialContent {
@@ -959,6 +961,12 @@ export interface EditorialActive {
   /** Exact active revision has verified approval and activation events. Does not override withdrawals, source freshness, locale approval, or private exclusions. */
   indexingAuthorized?: boolean;
   content: EditorialContent;
+}
+
+export interface EditorialPublicSnapshot {
+  /** @pattern ^[a-f0-9]{64}$ */
+  revision: string;
+  active: EditorialActive[];
 }
 
 export interface HealthStatus {
@@ -1416,6 +1424,19 @@ export const GetKpiDashboardDays = {
   NUMBER_28: 28,
   NUMBER_90: 90,
 } as const;
+
+export type GetPublicEditorialParams = {
+/**
+ * Include full public content for this path only; omit for a metadata index.
+ * @maxLength 2048
+ */
+path?: string;
+/**
+ * Refuse a response from a different public snapshot.
+ * @pattern ^[a-f0-9]{64}$
+ */
+revision?: string;
+};
 
 export type ListInternalLeadsParams = {
 status?: LeadStatus;

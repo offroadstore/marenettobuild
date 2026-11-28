@@ -18,7 +18,7 @@ test('preferences fail closed on legacy, malformed, changed notice, future and e
   for (const value of [null, '{', {}, { choice: 'accepted', at: Date.now() }, { ...good, schema: 1 }, { ...good, version: 'old' }, { ...good, at: Date.now() + 10000 }, { ...good, at: Date.now() - 180 * 86400000 }, { ...good, marketing: 'true' }]) {
     assert.equal(readPreferences(typeof value === 'string' ? value : JSON.stringify(value)), null);
   }
-  assert.deepEqual(readPreferences(JSON.stringify(good)), good);
+  assert.deepEqual(readPreferences(JSON.stringify(good)), {...good,externalMedia:false});
   globalThis.localStorage = { setItem() { throw Error('denied'); } };
   assert.equal(savePreferences(true, true), null);
   globalThis.localStorage = { setItem() {}, getItem() { return null; } };

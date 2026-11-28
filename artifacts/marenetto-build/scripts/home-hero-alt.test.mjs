@@ -39,6 +39,7 @@ test('hero alt follows all twelve home locales without changing the rest of the 
         return route.abort();
       }
       if (!['GET', 'HEAD'].includes(request.method())) return route.fulfill({ status: 405 });
+      if (url.pathname === '/api/editorial/public') return route.continue();
       if (url.pathname === '/api/editorial/active') return route.fulfill({ json: [] });
       if (url.pathname.startsWith('/api/')) return route.fulfill({ json: { enabled: false, data: null, reviews: [] } });
       return route.continue();

@@ -1117,7 +1117,8 @@ export const CreateEditorialBody = zod.object({
   "transcriptLanguage": zod.string().regex(createEditorialBodyContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(createEditorialBodyContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 })
 })
@@ -1317,7 +1318,8 @@ export const CreateEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(createEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(createEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }),
   "hash": zod.string(),
@@ -1386,7 +1388,8 @@ export const CreateEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(createEditorialResponseTwoSourceContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(createEditorialResponseTwoSourceContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }).optional()
 }).nullable()
@@ -1592,7 +1595,8 @@ export const GetEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(getEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(getEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }),
   "hash": zod.string(),
@@ -1661,7 +1665,8 @@ export const GetEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(getEditorialResponseTwoSourceContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(getEditorialResponseTwoSourceContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }).optional()
 }).nullable()
@@ -1787,7 +1792,8 @@ export const SaveEditorialBody = zod.object({
   "transcriptLanguage": zod.string().regex(saveEditorialBodyContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(saveEditorialBodyContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 })
 })
@@ -1987,7 +1993,8 @@ export const SaveEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(saveEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(saveEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }),
   "hash": zod.string(),
@@ -2056,7 +2063,8 @@ export const SaveEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(saveEditorialResponseTwoSourceContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(saveEditorialResponseTwoSourceContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }).optional()
 }).nullable()
@@ -2271,7 +2279,8 @@ export const ActEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(actEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(actEditorialResponseTwoRevisionsItemContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }),
   "hash": zod.string(),
@@ -2340,7 +2349,8 @@ export const ActEditorialResponse = zod.object({
   "transcriptLanguage": zod.string().regex(actEditorialResponseTwoSourceContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(actEditorialResponseTwoSourceContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 }).optional()
 }).nullable()
@@ -2471,11 +2481,157 @@ export const GetActiveEditorialResponseItem = zod.object({
   "transcriptLanguage": zod.string().regex(getActiveEditorialResponseContentGuideVideoTranscriptLanguageRegExp),
   "transcript": zod.string().min(1).max(getActiveEditorialResponseContentGuideVideoTranscriptMax),
   "transcriptReviewed": zod.boolean()
-}).optional()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
 }).optional()
 })
 })
 export const GetActiveEditorialResponse = zod.array(GetActiveEditorialResponseItem)
+
+
+export const getPublicEditorialQueryPathMax = 2048;
+
+export const getPublicEditorialQueryRevisionRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetPublicEditorialQueryParams = zod.object({
+  "path": zod.coerce.string().max(getPublicEditorialQueryPathMax).optional().describe('Include full public content for this path only; omit for a metadata index.'),
+  "revision": zod.coerce.string().regex(getPublicEditorialQueryRevisionRegExp).optional().describe('Refuse a response from a different public snapshot.')
+})
+
+export const getPublicEditorialResponseRevisionRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getPublicEditorialResponseActiveItemContentTitleMax = 200;
+
+export const getPublicEditorialResponseActiveItemContentSummaryMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentBodyMax = 150000;
+
+export const getPublicEditorialResponseActiveItemContentCategoryMax = 100;
+
+export const getPublicEditorialResponseActiveItemContentTagsItemMax = 80;
+
+export const getPublicEditorialResponseActiveItemContentTagsMax = 30;
+
+export const getPublicEditorialResponseActiveItemContentImageMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentImageAltMax = 500;
+
+export const getPublicEditorialResponseActiveItemContentSourcesItemTitleMax = 300;
+
+export const getPublicEditorialResponseActiveItemContentSourcesItemUrlMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentSourcesMax = 50;
+
+export const getPublicEditorialResponseActiveItemContentSeoTitleMax = 200;
+
+export const getPublicEditorialResponseActiveItemContentSeoDescriptionMax = 500;
+
+export const getPublicEditorialResponseActiveItemContentContentLanguageRegExp = new RegExp('^[a-z]{2}$');
+export const getPublicEditorialResponseActiveItemContentGuideEpisodeMax = 10;
+
+export const getPublicEditorialResponseActiveItemContentGuideDocumentaryReviewMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideTechnicalHeadingMax = 300;
+
+export const getPublicEditorialResponseActiveItemContentGuideTechnicalNoticeMax = 4000;
+
+export const getPublicEditorialResponseActiveItemContentGuideReviewDisclosureMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideTechnicalReviewMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideEditorialReviewMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideLanguageReviewMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideFaqItemQuestionMax = 500;
+
+export const getPublicEditorialResponseActiveItemContentGuideFaqItemAnswerMax = 4000;
+
+export const getPublicEditorialResponseActiveItemContentGuideFaqMax = 15;
+
+export const getPublicEditorialResponseActiveItemContentGuideVideoYoutubeIdRegExp = new RegExp('^[A-Za-z0-9_-]{11}$');
+export const getPublicEditorialResponseActiveItemContentGuideVideoTitleMax = 200;
+
+export const getPublicEditorialResponseActiveItemContentGuideVideoDescriptionMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideVideoThumbnailMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideVideoUploadDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getPublicEditorialResponseActiveItemContentGuideVideoDurationRegExp = new RegExp('^PT(?=\\d)(?:\\d+H)?(?:\\d+M)?(?:\\d+S)?$');
+export const getPublicEditorialResponseActiveItemContentGuideVideoSpokenLanguageRegExp = new RegExp('^[a-z]{2}$');
+export const getPublicEditorialResponseActiveItemContentGuideVideoAuthorMax = 300;
+
+export const getPublicEditorialResponseActiveItemContentGuideVideoRightsMax = 2000;
+
+export const getPublicEditorialResponseActiveItemContentGuideVideoTranscriptLanguageRegExp = new RegExp('^[a-z]{2}$');
+export const getPublicEditorialResponseActiveItemContentGuideVideoTranscriptMax = 100000;
+
+
+
+export const GetPublicEditorialResponse = zod.object({
+  "revision": zod.string().regex(getPublicEditorialResponseRevisionRegExp),
+  "active": zod.array(zod.object({
+  "aliases": zod.array(zod.string()).optional(),
+  "identity": zod.string(),
+  "locale": zod.string(),
+  "path": zod.string(),
+  "kind": zod.enum(['article', 'page']),
+  "revisionId": zod.string(),
+  "revisionCreatedAt": zod.string().optional(),
+  "activatedAt": zod.string().optional(),
+  "revisionHash": zod.string().optional(),
+  "sourceHash": zod.string().optional(),
+  "indexingAuthorized": zod.boolean().optional().describe('Exact active revision has verified approval and activation events. Does not override withdrawals, source freshness, locale approval, or private exclusions.'),
+  "content": zod.object({
+  "title": zod.string().max(getPublicEditorialResponseActiveItemContentTitleMax),
+  "summary": zod.string().max(getPublicEditorialResponseActiveItemContentSummaryMax),
+  "body": zod.string().max(getPublicEditorialResponseActiveItemContentBodyMax),
+  "category": zod.string().max(getPublicEditorialResponseActiveItemContentCategoryMax),
+  "tags": zod.array(zod.string().max(getPublicEditorialResponseActiveItemContentTagsItemMax)).max(getPublicEditorialResponseActiveItemContentTagsMax),
+  "image": zod.string().max(getPublicEditorialResponseActiveItemContentImageMax),
+  "imageAlt": zod.string().max(getPublicEditorialResponseActiveItemContentImageAltMax),
+  "sources": zod.array(zod.object({
+  "title": zod.string().max(getPublicEditorialResponseActiveItemContentSourcesItemTitleMax),
+  "url": zod.string().max(getPublicEditorialResponseActiveItemContentSourcesItemUrlMax)
+})).max(getPublicEditorialResponseActiveItemContentSourcesMax),
+  "seoTitle": zod.string().max(getPublicEditorialResponseActiveItemContentSeoTitleMax),
+  "seoDescription": zod.string().max(getPublicEditorialResponseActiveItemContentSeoDescriptionMax),
+  "contentLanguage": zod.string().regex(getPublicEditorialResponseActiveItemContentContentLanguageRegExp),
+  "guide": zod.object({
+  "episode": zod.number().int().min(1).max(getPublicEditorialResponseActiveItemContentGuideEpisodeMax),
+  "reviewBasis": zod.enum(['professional', 'ai-assisted-internal']).optional(),
+  "documentaryReview": zod.string().max(getPublicEditorialResponseActiveItemContentGuideDocumentaryReviewMax).optional(),
+  "technicalHeading": zod.string().max(getPublicEditorialResponseActiveItemContentGuideTechnicalHeadingMax).optional(),
+  "technicalNotice": zod.string().max(getPublicEditorialResponseActiveItemContentGuideTechnicalNoticeMax).optional(),
+  "reviewDisclosure": zod.string().max(getPublicEditorialResponseActiveItemContentGuideReviewDisclosureMax).optional(),
+  "technicalReview": zod.string().max(getPublicEditorialResponseActiveItemContentGuideTechnicalReviewMax),
+  "editorialReview": zod.string().max(getPublicEditorialResponseActiveItemContentGuideEditorialReviewMax),
+  "languageReview": zod.string().max(getPublicEditorialResponseActiveItemContentGuideLanguageReviewMax),
+  "sourcesCurrent": zod.boolean(),
+  "searchConsoleVerified": zod.boolean(),
+  "faq": zod.array(zod.object({
+  "question": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideFaqItemQuestionMax),
+  "answer": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideFaqItemAnswerMax)
+})).max(getPublicEditorialResponseActiveItemContentGuideFaqMax),
+  "video": zod.object({
+  "youtubeId": zod.string().regex(getPublicEditorialResponseActiveItemContentGuideVideoYoutubeIdRegExp),
+  "title": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideVideoTitleMax),
+  "description": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideVideoDescriptionMax),
+  "thumbnail": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideVideoThumbnailMax),
+  "uploadDate": zod.string().regex(getPublicEditorialResponseActiveItemContentGuideVideoUploadDateRegExp),
+  "duration": zod.string().regex(getPublicEditorialResponseActiveItemContentGuideVideoDurationRegExp).optional(),
+  "spokenLanguage": zod.string().regex(getPublicEditorialResponseActiveItemContentGuideVideoSpokenLanguageRegExp),
+  "author": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideVideoAuthorMax),
+  "rights": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideVideoRightsMax),
+  "transcriptLanguage": zod.string().regex(getPublicEditorialResponseActiveItemContentGuideVideoTranscriptLanguageRegExp),
+  "transcript": zod.string().min(1).max(getPublicEditorialResponseActiveItemContentGuideVideoTranscriptMax),
+  "transcriptReviewed": zod.boolean()
+}).optional(),
+  "videoAvailable": zod.boolean().optional().describe('Public-index availability signal; video details and transcript are returned only for the current page.')
+}).optional()
+})
+}))
+})
 
 
 /**

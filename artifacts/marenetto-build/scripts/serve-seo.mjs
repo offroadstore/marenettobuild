@@ -11,18 +11,29 @@ import { llmsDocument } from './llms-document.mjs';
 import { siteIconResources } from './site-icons.mjs';
 import { releaseReadiness } from './release-readiness.mjs';
 import { seriesRedirect } from '../src/content/series-redirects.mjs';
+import compression from 'compression';
+import { staticEncoding } from './static-encoding.mjs';
+import { headCompression, compressibleMime } from '../../../lib/http-transport/index.mjs';
+import {approvedCampaignParams} from '../src/lib/campaign-params.mjs';
 
 const root = path.resolve(import.meta.dirname, '../dist/public');
 const manifest = JSON.parse(await readFile(path.join(root, 'route-manifest.json'), 'utf8'));
 const editions = Object.keys(manifest.pages).map(path => ({ path }));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
 // Production indexing requires both the explicit Configuration and canonical host.
-export const server = createServer(async (req, res) => {
+const compress = headCompression(compression({ threshold: 0, filter:(req,res)=>compressibleMime(req,res)&&compression.filter(req,res), brotli: { zlib: { params: { 1: 4 } } } }));
+export const server = createServer((req, res) => compress(req, res, () => handleRequest(req, res)));
+async function handleRequest(req, res) {
   setWebSecurityHeaders(res);
   if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
   try {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
+     if (pathname.replace(/\/+$/, '') === '/contatos') {
+       const target = publicHost(req) === 'marenettobuild.com' ? PUBLIC_ORIGIN + '/pt/contatti/' : '/pt/contatti/';
+       res.writeHead(301, { Location: target + url.search, 'Cache-Control': 'no-cache' });
+       return res.end();
+     }
     const migrated=seriesRedirect(pathname);
     if(migrated) {
       // Only this explicit migration uses 301; unrelated historical redirects
@@ -45,7 +56,7 @@ export const server = createServer(async (req, res) => {
     }
     const released = indexingEnabled(req);
      if (pathname === '/__release-readiness') {
-       const active = await readActiveEditorial();
+       const active = await readActiveEditorial('/');
        const result = releaseReadiness(manifest, active);
        const homepage = result.ready ? await render('/', 'it', active) : undefined;
        result.ready = result.ready && Boolean(homepage?.body?.includes('<h1'));
@@ -119,15 +130,16 @@ export const server = createServer(async (req, res) => {
     let verifiedActive;
     const asset = pathname === '/owner-demo' || /^\/(?:assets|media|brand|fonts|documents|internal|sign-in|sign-up|api)(?:\/|$)/.test(pathname) || /\.[a-z0-9]+$/i.test(pathname);
     if (!asset) {
-      const active = await readActiveEditorial();
+      const active = await readActiveEditorial(pathname);
       verifiedActive = active;
       releaseEntries = publicEditions(manifest, active);
       const live = active.find(e => [e.path,...(e.aliases ?? [])].some(path => key(path) === key(pathname)));
       const existing = Object.values(manifest.editions ?? {}).find(e => key(e.path) === key(pathname));
       const dynamicLibrary = existing && ['articles','guides','search'].includes(existing.id) && active.some(e => e.kind === 'article' && e.locale === existing.locale);
-      if (active.length && (live || (existing && (!manifest.heldPages?.[key(pathname)] || dynamicLibrary)))) {
+      const campaignPage=approvedCampaignParams(url.search).size>0&&existing&&!manifest.heldPages?.[key(pathname)]&&!manifest.heldFeeds?.[key(pathname)];
+      if ((active.length && (live || (existing && (!manifest.heldPages?.[key(pathname)] || dynamicLibrary))))||campaignPage) {
         const locale = live?.locale ?? existing.locale;
-        const rendered = await render(pathname, locale, active);
+        const rendered = await render(pathname, locale, active,url.search);
         const template = await readFile(path.join(root,'private-shell.html'),'utf8');
         const status = live?.revisionId === 'withdrawn' ? 404 : 200;
         const edition = live ?? { ...existing, content: { seoTitle: existing.title, seoDescription: existing.description } };
@@ -169,6 +181,10 @@ export const server = createServer(async (req, res) => {
     let content;
     try { if (!(await stat(filename)).isFile()) throw new Error('Not a file'); content = await readFile(filename); }
     catch { status = 404; file = '404.html'; content = await readFile(path.join(root, file)); }
+    if (status === 200 && file.startsWith('assets/') && /\.(?:js|css|json|svg|xml)$/.test(file)) {
+      content = await staticEncoding(req, res, filename) ?? content;
+      if (!res.hasHeader('Content-Encoding')) res.setHeader('Content-Length',content.length);
+    }
     res.writeHead(status, {
       'Content-Type': mime[path.extname(file)] ?? 'application/octet-stream',
       'Cache-Control': file.startsWith('assets/') ? 'public, max-age=31536000, immutable' : file.startsWith('media/') ? 'public, max-age=86400' : 'no-cache',
@@ -187,6 +203,6 @@ export const server = createServer(async (req, res) => {
     res.writeHead(malformed ? 400 : 500);
     res.end(malformed ? 'Bad request' : 'Internal server error');
   }
-});
+}
 if (!process.env.PORT || !Number.isInteger(Number(process.env.PORT))) throw new Error('A valid PORT is required.');
 server.listen(Number(process.env.PORT), '0.0.0.0', () => console.log(`HTTP handler listening on ${process.env.PORT}; canonical indexing ${process.env.MARENETTO_PUBLIC_INDEXING === 'true' ? 'enabled on WWW only' : 'disabled'}`));

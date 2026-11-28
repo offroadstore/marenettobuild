@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { test } from 'node:test';
+import { readHistoricalEmailSource } from './email-source-authorization.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const read = async file => JSON.parse(await readFile(path.join(root, file), 'utf8'));
+const read = async file => JSON.parse(await readHistoricalEmailSource(file));
 const sha = text => createHash('sha256').update(text).digest('hex');
 const manifest = await read('src/content/historical-editorial/manifest.json');
 const proposal = await read('content/historical-corrections.proposed.json');

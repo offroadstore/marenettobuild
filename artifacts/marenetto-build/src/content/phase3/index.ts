@@ -1,7 +1,6 @@
 import type { Phase3Copy } from './types';
 import { SERVED_PLACES, type ServedPlace } from './places';
-import { briefsA } from './briefs-a';
-import { briefsB } from './briefs-b';
+import { briefs } from './briefs';
 import it from './locales/it';
 import en from './locales/en';
 import fr from './locales/fr';
@@ -15,7 +14,6 @@ import sv from './locales/sv';
 import no from './locales/no';
 import da from './locales/da';
 import ar from './locales/ar';
-import { briefsAr } from './briefs-ar';
 import { TRAVEL_COPY, travelPath } from './travel-copy';
 
 export { TRAVEL_COPY, travelPath, travelCopy } from './travel-copy';
@@ -25,7 +23,6 @@ export type { ServedPlace } from './places';
 
 export const PHASE3_COPY: Record<string, Phase3Copy> = { it, en, fr, de, nl, es, pt, ru, pl, sv, no, da, ar };
 export const PHASE3_LOCALES = Object.keys(PHASE3_COPY);
-const briefs: Record<string, Record<string, string>> = { ...briefsA, ...briefsB, ...briefsAr };
 export const placeBrief = (locale: string, slug: string) => briefs[locale]![slug]!;
 
 const prefix = (locale: string) => (locale === 'it' ? '' : `/${locale}`);
