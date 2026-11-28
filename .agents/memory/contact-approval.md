@@ -41,3 +41,13 @@ company-register check.
 confirmation does not approve suppliers, transfers, further retention periods,
 image rights, translations or human review, and does not change the public
 mailbox or authorize real email tests.
+
+The owner confirmed on 2026-11-27 that business hours are Monday–Saturday,
+08:00–20:00, with Sunday closed, matching the hours they set on Google.
+
+**Why:** These are owner-declared real hours, not inferred availability or a
+promise of round-the-clock support.
+
+**How to apply:** Keep company structured data and any visible business hours
+consistent with this declaration. Do not extend these hours into promises of
+immediate replies or emergency assistance.

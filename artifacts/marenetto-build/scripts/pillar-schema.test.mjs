@@ -24,9 +24,13 @@ export function assertCompany(graph, path) {
   assert.deepEqual(company.sameAs,expectedSameAs,path);
   assert.equal(company.hasMap,expectedSameAs[0],path);
   assert.deepEqual(company.geo,{'@type':'GeoCoordinates',latitude:38.0305415,longitude:13.9988257},path);
-  assert.ok(!('openingHours' in company) && !('openingHoursSpecification' in company),path);
+  assert.deepEqual(company.openingHoursSpecification,[{
+    '@type':'OpeningHoursSpecification',
+    dayOfWeek:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    opens:'08:00',closes:'20:00',
+  }],path);
 }
-test('shared company graph has exact Google references, numeric coordinates and no hours', () => {
+test('shared company graph has exact Google references, numeric coordinates and owner-confirmed hours', () => {
   assertCompany([companyStructuredData(PUBLIC_ORIGIN)],'shared');
   for (const edition of editions) assertCompany(editionStructuredData(edition,PUBLIC_ORIGIN),edition.path);
 });

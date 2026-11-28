@@ -61,6 +61,12 @@ export function companyStructuredData(origin: string) {
       addressLocality: 'Cefalù', addressRegion: 'PA', postalCode: '90015', addressCountry: 'IT',
     },
     additionalType: 'https://schema.org/LocalBusiness',
+    openingHoursSpecification: [{
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '08:00',
+      closes: '20:00',
+    }],
     areaServed: companyServiceAreas(),
   };
 }
