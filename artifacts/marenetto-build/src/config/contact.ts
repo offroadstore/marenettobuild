@@ -53,6 +53,9 @@ export function companyStructuredData(origin: string) {
     legalName: COMPANY_CONTACT.legalName, taxID: COMPANY_CONTACT.vatId,
     email: COMPANY_CONTACT.email, telephone: COMPANY_PHONE.e164,
     image: `${origin}/media/home/cefalu-hero-left-1672.jpg`,
+    sameAs: ['https://maps.google.com/?cid=1030827322664352806', 'https://g.page/r/CSb8LAj9O04OEBM'],
+    hasMap: 'https://maps.google.com/?cid=1030827322664352806',
+    geo: { '@type': 'GeoCoordinates', latitude: 38.0305415, longitude: 13.9988257 },
     address: {
       '@type': 'PostalAddress', streetAddress: COMPANY_CONTACT.streetAddress,
       addressLocality: 'Cefalù', addressRegion: 'PA', postalCode: '90015', addressCountry: 'IT',

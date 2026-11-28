@@ -1,6 +1,7 @@
 // Test-only router: the standalone HTML handler is not the artifact gateway.
-// Forward only immutable public images to the running API; never proxy lead,
-// authentication or private-file operations from the regression suite.
+// Use explicit synthetic images for immutable media routes: these regressions
+// test hydration, not the availability of a separately running API/App Storage.
+// Never proxy lead, authentication or private-file operations from this suite.
 import { createServer, request } from 'node:http';
 import { publicRevision } from '../../../lib/editorial-public/revision.mjs';
 
@@ -42,7 +43,16 @@ createServer((req, res) => {
   const publicImage = ['GET', 'HEAD'].includes(req.method)
     && (/^\/api\/historical-media\/[a-f0-9]{64}\.(?:png|jpe?g|webp|gif)$/.test(pathname)
       || /^\/api\/network-media\/[a-z]+-[0-2]-[a-f0-9]{16}-(?:480|800|1024|1280)\.webp$/.test(pathname));
-  const targetPort = publicImage ? 80 : staticPort;
+  if (publicImage) {
+    const image = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#e9e6df"/><text x="40" y="300" fill="#555" font-size="22">Synthetic public-media test fixture</text></svg>';
+    res.writeHead(200, {
+      'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store',
+      'X-Test-Fixture': 'synthetic-public-image',
+    });
+    res.end(req.method === 'HEAD' ? undefined : image);
+    return;
+  }
+  const targetPort = staticPort;
   const headers = { ...req.headers, host: `127.0.0.1:${targetPort}` };
   delete headers.authorization;
   delete headers.cookie;

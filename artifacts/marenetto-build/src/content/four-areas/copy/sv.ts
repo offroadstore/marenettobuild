@@ -1,4 +1,6 @@
-import type { AreaLocaleCopy } from '../types';
+import type { AreaLocaleCopy, AreaFaq } from '../types';
+
+const permits: AreaFaq = ['Vilka italienska byggförfaranden behöver kontrolleras?', 'CILA (en av fackperson intygad byggstartsanmälan), SCIA (en certifierad anmälan om verksamhetsstart) och permesso di costruire (byggtillstånd) är italienska förfaranden. Vad som krävs beror på arbetet, fastigheten och eventuella restriktioner. Den utsedda behöriga fackpersonen kontrollerar det enskilda fallet och nödvändiga förfaranden före byggstart.', { guide: 'permits', label: 'Guide till italienska bygganmälningar och tillstånd', italianLabel: 'Guide till italienska bygganmälningar och tillstånd (på italienska)' }];
 
 export const sv: AreaLocaleCopy = {
   ui: {
@@ -22,7 +24,7 @@ export const sv: AreaLocaleCopy = {
       slug: 'villor-och-gardar-sicilien', nav: 'Villor och gårdar', tagline: 'Gårdar, masserior, villor med havsutsikt och historiska hus',
       title: 'Villor och gårdar på Sicilien: renovering nyckelfärdigt',
       description: 'Renovering av lantgårdar och masserior, nyckelfärdiga villor med havsutsikt och historiska hus kring Cefalù och Madonie. Offert efter bedömning.',
-      h1: 'Villor och gårdar', lede: 'Vi renoverar lantgårdar och masserior, bygger och förnyar villor vid havet och ger palats och hus i historiska stadskärnor nytt liv. Ett byggföretag samordnar hantverkare och utsedda fackmän.',
+      h1: 'Villor och gårdar', lede: 'Vi renoverar lantgårdar och masserior, bygger och förnyar villor vid havet och ger palats och hus i historiska stadskärnor nytt liv. Ett byggföretag samordnar hantverkare och utsedda fackmän. Vi hjälper ägare som vill bo eller renovera i Cefalù, längs kusten och i Madonie.',
       scope: 'Vi arbetar främst inom cirka 60 km från Cefalù, längs kusten och i Madonie; projekt längre bort bedöms på begäran. Projektering och byggledning ligger hos de utsedda behöriga fackmännen.',
       offer: [
         ['Nyckelfärdiga villor med havsutsikt', 'Nybyggnad eller totalrenovering, från stomme till ytskikt, med tydliga roller i varje fas.'],
@@ -35,6 +37,7 @@ export const sv: AreaLocaleCopy = {
         ['Bygge och överlämning', 'En kontaktperson, överenskomna uppdateringar och överlämning med valda ytskikt.'],
       ],
       faq: [
+        permits,
         ['Arbetar ni utanför Cefalù?', 'Ja, projekt utanför vårt vanliga område på cirka 60 km bedöms från fall till fall, inklusive resor och logistik.'],
         ['Sköter ni även projekteringen?', 'Vi samordnar utsedda behöriga fackmän: arkitekt, ingenjör, lantmätare och vid behov geolog.'],
         ['Vad kostar det att renovera en villa?', 'Det beror på skick, yta och ytskikt: en egen offert lämnas först efter bedömning.'],
@@ -44,7 +47,7 @@ export const sv: AreaLocaleCopy = {
       slug: 'exklusiva-utemiljoer', nav: 'Exklusiva utemiljöer', tagline: 'Pooler, utekök, trädgårdar, sten och terrasser',
       title: 'Exklusiva utemiljöer i Cefalù: pool, trädgård och sten',
       description: 'Pooler och poolhus, utekök från Atelier, trädgårdsdesign, stenarbeten, fasader och terrasser för villor i och kring Cefalù på Sicilien.',
-      h1: 'Exklusiva utemiljöer', lede: 'På Sicilien lever man utomhus. Vi bygger pooler, trädgårdar, terrasser och stenarbeten gjorda för sol, vind och havsluft.',
+      h1: 'Exklusiva utemiljöer', lede: 'På Sicilien lever man utomhus. Vi bygger pooler, trädgårdar, terrasser och stenarbeten med hänsyn till sol, vind och havsluft. Vi hjälper villaägare i och runt Cefalù att samordna utrymmen, material och tillträde.',
       scope: 'Byggarbeten utomhus utförs främst inom cirka 60 km från Cefalù. Utekök från Atelier Marenetto byggs även utomlands, med logistik och resor bestämda per projekt.',
       offer: [
         ['Pooler och poolhus', 'Bassänger, kanter, soldäck och teknikrum efter kontroll av mark, åtkomst och dränering.'],
@@ -59,7 +62,8 @@ export const sv: AreaLocaleCopy = {
         ['Utförande', 'Utförande i etapper och råd om långsiktigt underhåll.'],
       ],
       faq: [
-        ['Kräver en pool bygglov?', 'Oftast ja: ärendena sköts av utsedda behöriga fackmän, som vi samordnar.'],
+        ['Kräver en pool bygglov?', permits[1], permits[2]],
+        ['Var utför ni byggarbeten utomhus?', 'Främst inom cirka 60 km från Cefalù, längs kusten och i Madonie. Längre bort bedömer vi projektet, resor och logistik innan vi lämnar offert.'],
         ['Bygger ni utekök utanför Italien?', 'Ja, via Atelier: material förbereds på Sicilien, skickas och monteras av vårt team efter bedömning av platsen.'],
         ['Har ni riktpriser?', 'Nej. Varje utemiljö får en egen offert efter bedömning.'],
       ],
@@ -68,7 +72,7 @@ export const sv: AreaLocaleCopy = {
       slug: 'ytor-och-mobler-pa-matt', nav: 'Ytor och möbler', tagline: 'Mikrocement, betongmöbler, plastgolv och mönsterpräglad betong',
       title: 'Mikrocement, resin-golv och betongmöbler på mått',
       description: 'Mikrocement utan rivning, möbler i betong och mikrocement på mått, designgolv i resin och mönsterpräglad betong. Möbler skickas över hela världen.',
-      h1: 'Ytor och möbler på mått', lede: 'Fogfria ytor och handgjorda föremål: mikrocement på golv och väggar, bord, bänkskivor och handfat i betong, resin och präglad betong inne och ute.',
+      h1: 'Ytor och möbler på mått', lede: 'Fogfria ytor och handgjorda föremål: mikrocement på golv och väggar, bord, bänkskivor och handfat i betong, resin och präglad betong inne och ute. För ägare och formgivare skiljer vi lokal läggning runt Cefalù från möbler tillverkade efter ritning på Sicilien.',
       scope: 'Ytskikt läggs främst inom cirka 60 km från Cefalù. Möbler i betong och mikrocement tillverkas på beställning och skickas eller monteras över hela världen, med överenskommen logistik.',
       offer: [
         ['Mikrocement', 'Fogfria beläggningar för golv, väggar och badrum, ofta utan rivning, efter kontroll av underlaget.'],
@@ -81,6 +85,7 @@ export const sv: AreaLocaleCopy = {
         ['Läggning eller frakt', 'Läggning på plats, eller tillverkning, packning, frakt och valfri montering.'],
       ],
       faq: [
+        ['Kan jag beställa färg- och ytprover?', 'Ja, vi tar fram prover på begäran efter bedömning av befintligt underlag och projektets behov.'],
         ['Kan mikrocement läggas på befintligt kakel?', 'Ofta ja, om underlaget är stabilt: vi kontrollerar innan vi bekräftar.'],
         ['Skickar ni möbler till Sverige?', 'Ja, i lådor med valfri montering; logistik och destination bedöms per projekt.'],
         ['Vad kostar det per kvadratmeter?', 'Vi publicerar inga kvadratmeterpriser: offerten beror på underlag, yta och finish.'],
@@ -90,7 +95,7 @@ export const sv: AreaLocaleCopy = {
       slug: 'kopa-renovera-hyra-ut-cefalu', nav: 'Köpa och hyra ut', tagline: 'Besiktning före köp, bygge på distans, uthyrning',
       title: 'Köpa, renovera och hyra ut ett hus i Cefalù',
       description: 'Teknisk besiktning före köp, renovering på distans i etapper, nyckelfärdig totalentreprenad och förvaltning av semesterbostad med Cefalù Apartments.',
-      h1: 'Köpa, renovera, hyra ut', lede: 'Från besöket före kontraktet till nycklarna till ditt fritidshus: ett byggföretag som leder bygget medan du bor utomlands och, efteråt, en separat partner för uthyrningen.',
+      h1: 'Köpa, renovera, hyra ut', lede: 'Från besöket före kontraktet till nycklarna till ditt fritidshus: ett byggföretag som leder bygget medan du bor utomlands och, efteråt, en separat partner för uthyrningen. Vi hjälper köpare och ägare runt Cefalù och håller byggarbeten, fackmässiga kontroller och förvaltning åtskilda.',
       scope: 'Bygget sker främst inom cirka 60 km från Cefalù. Vi är inte mäklare och lovar ingen avkastning: uthyrningen sköts av partnern Cefalù Apartments enligt separat avtal.',
       offer: [
         ['Teknisk besiktning före köp', 'Vi besöker fastigheten med dig eller åt dig och pekar på vad utsedda fackmän och notarie bör kontrollera.'],
@@ -104,6 +109,7 @@ export const sv: AreaLocaleCopy = {
         ['Efter överlämningen', 'Om du vill, kontakt med partnern Cefalù Apartments för förvaltning.'],
       ],
       faq: [
+        permits,
         ['Kan jag följa arbetet utan att resa till Sicilien?', 'Ja: varje etapp dokumenteras med foton och byggledarens rapport, med WhatsApp-uppdateringar däremellan.'],
         ['Garanterar ni hyresintäkter?', 'Nej. Cefalù Apartments förvaltar fastigheten enligt separat avtal, utan garanterad avkastning.'],
         ['Vilka språk kan jag använda?', 'Teamet och partnern talar italienska, engelska, franska, nederländska och spanska; svensktalande kontakt garanteras inte.'],

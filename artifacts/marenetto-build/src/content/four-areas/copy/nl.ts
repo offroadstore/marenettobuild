@@ -1,4 +1,6 @@
-import type { AreaLocaleCopy } from '../types';
+import type { AreaLocaleCopy, AreaFaq } from '../types';
+
+const permits: AreaFaq = ['Welke Italiaanse bouwprocedures moeten worden gecontroleerd?', 'CILA (een door een deskundige bevestigde startmelding), SCIA (een gecertificeerde melding van de start van activiteiten) en permesso di costruire (bouwvergunning) zijn Italiaanse procedures. Wat nodig is, hangt af van de werkzaamheden, het pand en eventuele beperkingen. De aangestelde bevoegde deskundige controleert het concrete geval en de nodige procedures vóór de werkzaamheden.', { guide: 'permits', label: 'Gids over Italiaanse bouwmeldingen en vergunningen', italianLabel: 'Gids over Italiaanse bouwmeldingen en vergunningen (in het Italiaans)' }];
 
 export const nl: AreaLocaleCopy = {
   ui: {
@@ -22,7 +24,7 @@ export const nl: AreaLocaleCopy = {
       slug: 'villas-en-boerderijen-sicilie', nav: 'Villa’s en boerderijen', tagline: 'Boerderijen, masserie, villa’s met zeezicht en historische panden',
       title: 'Villa’s en boerderijen op Sicilië: renovatie sleutelklaar',
       description: 'Restauratie van boerderijen en masserie, sleutelklare villa’s met zeezicht en historische panden rond Cefalù en de Madonie. Offerte na beoordeling.',
-      h1: 'Villa’s en boerderijen', lede: 'We restaureren boerderijen en masserie, bouwen en renoveren villa’s aan zee en geven palazzi en huizen in historische centra nieuw leven. Eén bouwbedrijf coördineert vakmensen en aangestelde professionals.',
+      h1: 'Villa’s en boerderijen', lede: 'We restaureren boerderijen en masserie, bouwen en renoveren villa’s aan zee en geven palazzi en huizen in historische centra nieuw leven. Eén bouwbedrijf coördineert vakmensen en aangestelde professionals. We begeleiden eigenaren die willen wonen of renoveren in Cefalù, langs de kust en in de Madonie.',
       scope: 'We werken vooral binnen ongeveer 60 km van Cefalù, langs de kust en in de Madonie; projecten verder weg bekijken we op aanvraag. Ontwerp en bouwtoezicht blijven bij de aangestelde bevoegde professionals.',
       offer: [
         ['Sleutelklare villa’s met zeezicht', 'Nieuwbouw of volledige renovatie, van ruwbouw tot afwerking, met duidelijke rollen per fase.'],
@@ -35,6 +37,7 @@ export const nl: AreaLocaleCopy = {
         ['Bouw en oplevering', 'Eén aanspreekpunt, afgesproken updates en oplevering met de gekozen afwerking.'],
       ],
       faq: [
+        permits,
         ['Werkt u ook buiten Cefalù?', 'Ja, projecten buiten ons gebruikelijke gebied van ongeveer 60 km beoordelen we per geval, inclusief reis en logistiek.'],
         ['Verzorgt u ook het ontwerp?', 'We coördineren de aangestelde professionals: architect, ingenieur, landmeter en waar nodig geoloog.'],
         ['Wat kost het renoveren van een villa?', 'Dat hangt af van staat, oppervlak en afwerking: een eigen offerte volgt pas na beoordeling.'],
@@ -44,7 +47,7 @@ export const nl: AreaLocaleCopy = {
       slug: 'luxe-buitenruimtes', nav: 'Luxe buitenruimtes', tagline: 'Zwembaden, buitenkeukens, tuinen, natuursteen en terrassen',
       title: 'Luxe buitenruimtes in Cefalù: zwembad, tuin en steen',
       description: 'Zwembaden en poolhouses, buitenkeukens van het Atelier, tuinontwerp, natuursteenwerk, gevels en terrassen voor villa’s in en rond Cefalù.',
-      h1: 'Luxe buitenruimtes', lede: 'Op Sicilië speelt het leven zich buiten af. We bouwen zwembaden, tuinen, terrassen en natuursteenwerk dat bestand is tegen zon, wind en zeelucht.',
+      h1: 'Luxe buitenruimtes', lede: 'Op Sicilië speelt het leven zich buiten af. We bouwen zwembaden, tuinen, terrassen en natuursteenwerk met aandacht voor zon, wind en zeelucht. We helpen villa-eigenaren in en rond Cefalù buitenruimtes, materialen en toegang op elkaar af te stemmen.',
       scope: 'Bouwwerk buiten voeren we vooral uit binnen ongeveer 60 km van Cefalù. Buitenkeukens van Atelier Marenetto worden ook in het buitenland gebouwd, met logistiek en reis per project bepaald.',
       offer: [
         ['Zwembaden en poolhouses', 'Bassins, randen, ligterrassen en technische ruimtes, na controle van grond, toegang en afwatering.'],
@@ -59,7 +62,8 @@ export const nl: AreaLocaleCopy = {
         ['Uitvoering', 'Uitvoering in fasen en advies over onderhoud op lange termijn.'],
       ],
       faq: [
-        ['Heeft een zwembad een vergunning nodig?', 'Meestal wel: de procedures liggen bij de aangestelde professionals, die wij coördineren.'],
+        ['Heeft een zwembad een vergunning nodig?', permits[1], permits[2]],
+        ['Waar voert u bouwwerk buiten uit?', 'Vooral binnen ongeveer 60 km van Cefalù, langs de kust en in de Madonie. Verder weg beoordelen we het project, de reis en de logistiek vóór de offerte.'],
         ['Bouwt u buitenkeukens in Nederland of België?', 'Ja, via het Atelier: materialen voorbereid op Sicilië, verzonden en gemonteerd door ons team, na beoordeling van de locatie.'],
         ['Heeft u richtprijzen?', 'Nee. Elk buitenproject krijgt na beoordeling een eigen offerte.'],
       ],
@@ -68,7 +72,7 @@ export const nl: AreaLocaleCopy = {
       slug: 'oppervlakken-en-meubels-op-maat', nav: 'Oppervlakken & meubels', tagline: 'Microcement, betonmeubels, gietvloeren en drukbeton',
       title: 'Microcement, gietvloeren en betonmeubels op maat',
       description: 'Microcement zonder sloop, meubels van beton en microcement op maat, designvloeren van hars en drukbeton. Meubels wereldwijd verzonden op aanvraag.',
-      h1: 'Oppervlakken en meubels op maat', lede: 'Naadloze oppervlakken en handgemaakte stukken: microcement op vloeren en wanden, tafels, bladen en wastafels van beton, hars en drukbeton voor binnen en buiten.',
+      h1: 'Oppervlakken en meubels op maat', lede: 'Naadloze oppervlakken en handgemaakte stukken: microcement op vloeren en wanden, tafels, bladen en wastafels van beton, hars en drukbeton voor binnen en buiten. Voor eigenaren en ontwerpers onderscheiden we plaatsing rond Cefalù van meubels die op Sicilië volgens tekening worden gemaakt.',
       scope: 'Oppervlakken brengen we vooral aan binnen ongeveer 60 km van Cefalù. Meubels van beton en microcement worden op bestelling gemaakt en wereldwijd verzonden of geplaatst, met afgesproken logistiek.',
       offer: [
         ['Microcement', 'Naadloze afwerking voor vloeren, wanden en badkamers, vaak zonder sloop, na controle van de ondergrond.'],
@@ -81,6 +85,7 @@ export const nl: AreaLocaleCopy = {
         ['Plaatsing of verzending', 'Plaatsing ter plaatse, of productie, verpakking, verzending en optionele montage.'],
       ],
       faq: [
+        ['Kan ik kleur- en afwerkingsstalen aanvragen?', 'Ja, we maken stalen op aanvraag na beoordeling van de bestaande ondergrond en de projecteisen.'],
         ['Kan microcement over bestaande tegels?', 'Vaak wel, als de ondergrond stabiel is: dat controleren we eerst.'],
         ['Verzendt u meubels naar het buitenland?', 'Ja, in kisten met optionele montage; logistiek en bestemming worden per project beoordeeld.'],
         ['Wat kost het per vierkante meter?', 'We publiceren geen m²-prijzen: de offerte hangt af van ondergrond, oppervlak en afwerking.'],
@@ -90,7 +95,7 @@ export const nl: AreaLocaleCopy = {
       slug: 'kopen-verbouwen-verhuren-cefalu', nav: 'Kopen & verhuren', tagline: 'Bezichtiging vóór aankoop, bouw op afstand, verhuurbeheer',
       title: 'Huis kopen, verbouwen en verhuren in Cefalù',
       description: 'Technische bezichtiging vóór aankoop, verbouwing op afstand per fase, sleutelklare hoofdaannemer en beheer van vakantieverhuur met Cefalù Apartments.',
-      h1: 'Kopen, verbouwen, verhuren', lede: 'Van de bezichtiging vóór de notaris tot de sleutels van uw vakantiehuis: een bouwbedrijf dat de bouw leidt terwijl u in Nederland of België bent, en daarna een aparte partner voor verhuurbeheer.',
+      h1: 'Kopen, verbouwen, verhuren', lede: 'Van de bezichtiging vóór de notaris tot de sleutels van uw vakantiehuis: een bouwbedrijf dat de bouw leidt terwijl u in Nederland of België bent, en daarna een aparte partner voor verhuurbeheer. We begeleiden kopers en eigenaren rond Cefalù, met een duidelijk onderscheid tussen bouwwerk, professionele controles en beheer.',
       scope: 'De bouw vindt vooral plaats binnen ongeveer 60 km van Cefalù. We zijn geen makelaar en beloven geen rendement: verhuurbeheer gebeurt door partner Cefalù Apartments met een aparte overeenkomst.',
       offer: [
         ['Technische bezichtiging vóór aankoop', 'We bezoeken de woning met u of voor u en geven aan wat de aangestelde deskundigen en notaris moeten controleren.'],
@@ -104,6 +109,7 @@ export const nl: AreaLocaleCopy = {
         ['Na de oplevering', 'Desgewenst kennismaking met partner Cefalù Apartments voor het beheer.'],
       ],
       faq: [
+        permits,
         ['Kan ik de werken volgen zonder naar Sicilië te reizen?', 'Ja: elke fase wordt vastgelegd met foto’s en het rapport van de bouwleider, met tussentijdse WhatsApp-updates.'],
         ['Garandeert u huurinkomsten?', 'Nee. Cefalù Apartments beheert de woning met een aparte overeenkomst, zonder gegarandeerd rendement.'],
         ['In welke talen kan ik communiceren?', 'Team en partner spreken Italiaans, Engels, Frans, Nederlands en Spaans; niet iedereen spreekt alle talen.'],

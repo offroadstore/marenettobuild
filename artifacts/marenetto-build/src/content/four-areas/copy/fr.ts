@@ -1,4 +1,6 @@
-import type { AreaLocaleCopy } from '../types';
+import type { AreaLocaleCopy, AreaFaq } from '../types';
+
+const permits: AreaFaq = ['Quelles démarches italiennes faut-il vérifier avant les travaux ?', 'La CILA (communication de début de travaux attestée par un technicien), la SCIA (déclaration certifiée de début d’activité) et le permesso di costruire (permis de construire) sont des procédures italiennes. Leur application dépend des travaux, du bien et des éventuelles contraintes. Le professionnel habilité mandaté vérifie le cas concret et les démarches nécessaires avant les travaux.', { guide: 'permits', label: 'Guide des déclarations et permis de construire italiens', italianLabel: 'Guide des déclarations et permis de construire italiens (en italien)' }];
 
 export const fr: AreaLocaleCopy = {
   ui: {
@@ -22,7 +24,7 @@ export const fr: AreaLocaleCopy = {
       slug: 'villas-et-mas-en-sicile', nav: 'Villas et mas', tagline: 'Mas, masserie, villas vue mer et maisons historiques',
       title: 'Villas et mas en Sicile : rénovation clés en main',
       description: 'Rénovation de mas et masserie, villas vue mer clés en main et maisons historiques autour de Cefalù et des Madonies. Devis après évaluation.',
-      h1: 'Villas et mas', lede: 'Nous restaurons mas et masserie, construisons et rénovons des villas face à la mer, et redonnons vie aux palais et maisons des centres historiques. Une seule entreprise coordonne les corps de métier et les professionnels mandatés.',
+      h1: 'Villas et mas', lede: 'Nous restaurons mas et masserie, construisons et rénovons des villas face à la mer, et redonnons vie aux palais et maisons des centres historiques. Une seule entreprise coordonne les corps de métier et les professionnels mandatés. Nous accompagnons les propriétaires qui souhaitent habiter ou rénover à Cefalù, sur la côte et dans les Madonies.',
       scope: 'Nous travaillons principalement dans un rayon d’environ 60 km autour de Cefalù, entre côte et Madonies ; les projets plus éloignés sont étudiés sur demande. Conception et direction des travaux restent confiées aux professionnels habilités.',
       offer: [
         ['Villas vue mer clés en main', 'Construction ou rénovation complète, du gros œuvre aux finitions, avec des rôles définis à chaque étape.'],
@@ -35,6 +37,7 @@ export const fr: AreaLocaleCopy = {
         ['Chantier et livraison', 'Un interlocuteur unique, des points d’étape convenus et une livraison avec les finitions choisies.'],
       ],
       faq: [
+        permits,
         ['Travaillez-vous hors de Cefalù ?', 'Oui, les projets au-delà de notre zone habituelle d’environ 60 km sont étudiés au cas par cas, déplacements et logistique compris.'],
         ['Assurez-vous aussi la conception ?', 'Nous coordonnons les professionnels habilités mandatés : architecte, ingénieur, géomètre et géologue si besoin.'],
         ['Combien coûte la rénovation d’une villa ?', 'Cela dépend de l’état, des surfaces et des finitions : nous établissons un devis dédié après évaluation.'],
@@ -44,7 +47,7 @@ export const fr: AreaLocaleCopy = {
       slug: 'exterieurs-de-prestige', nav: 'Extérieurs de prestige', tagline: 'Piscines, cuisines d’été, jardins, pierre et terrasses',
       title: 'Extérieurs de prestige à Cefalù : piscine, jardin, pierre',
       description: 'Piscines et pool houses, cuisines extérieures de l’Atelier, conception de jardins, ouvrages en pierre, façades et terrasses pour villas à Cefalù.',
-      h1: 'Extérieurs de prestige', lede: 'En Sicile, la vie se passe dehors. Nous réalisons piscines, jardins, terrasses et ouvrages en pierre pensés pour le soleil, le vent et l’air marin.',
+      h1: 'Extérieurs de prestige', lede: 'En Sicile, la vie se passe dehors. Nous réalisons piscines, jardins, terrasses et ouvrages en pierre pensés pour le soleil, le vent et l’air marin. Nous aidons les propriétaires de villas à Cefalù et alentour à coordonner espaces extérieurs, matériaux et accès.',
       scope: 'Les travaux extérieurs sont réalisés principalement dans un rayon d’environ 60 km autour de Cefalù. Les cuisines extérieures de l’Atelier Marenetto se réalisent aussi à l’étranger, logistique et déplacement définis par projet.',
       offer: [
         ['Piscines et pool houses', 'Bassins, margelles, plages et locaux techniques, après vérification du terrain, des accès et du drainage.'],
@@ -59,7 +62,8 @@ export const fr: AreaLocaleCopy = {
         ['Réalisation', 'Exécution par phases et conseils d’entretien dans la durée.'],
       ],
       faq: [
-        ['Une piscine nécessite-t-elle une autorisation ?', 'En général oui : les démarches relèvent des professionnels habilités mandatés, que nous coordonnons.'],
+        ['Une piscine nécessite-t-elle une autorisation ?', permits[1], permits[2]],
+        ['Où réalisez-vous les travaux extérieurs ?', 'Principalement dans un rayon d’environ 60 km autour de Cefalù, entre côte et Madonies. Au-delà, nous évaluons le projet, les déplacements et la logistique avant le devis.'],
         ['Réalisez-vous des cuisines extérieures en France ou en Belgique ?', 'Oui, via l’Atelier : matériaux préparés en Sicile, expédiés et montés par notre équipe, après étude du lieu.'],
         ['Avez-vous des prix indicatifs ?', 'Non. Chaque projet extérieur reçoit un devis dédié après évaluation.'],
       ],
@@ -68,7 +72,7 @@ export const fr: AreaLocaleCopy = {
       slug: 'surfaces-et-mobilier-sur-mesure', nav: 'Surfaces et mobilier', tagline: 'Microciment, mobilier en béton, résine et béton imprimé',
       title: 'Microciment, sols en résine et mobilier béton sur mesure',
       description: 'Microciment sans démolition, mobilier en béton et microciment sur mesure, sols design en résine et béton imprimé. Mobilier expédié dans le monde.',
-      h1: 'Surfaces et mobilier sur mesure', lede: 'Surfaces continues et pièces façonnées à la main : microciment sur sols et murs, tables, plans et vasques en béton, résine et béton imprimé pour l’intérieur et l’extérieur.',
+      h1: 'Surfaces et mobilier sur mesure', lede: 'Surfaces continues et pièces façonnées à la main : microciment sur sols et murs, tables, plans et vasques en béton, résine et béton imprimé pour l’intérieur et l’extérieur. Pour les propriétaires et concepteurs, nous distinguons la pose autour de Cefalù du mobilier fabriqué sur plans en Sicile.',
       scope: 'La pose des surfaces s’effectue principalement dans un rayon d’environ 60 km autour de Cefalù. Le mobilier en béton et microciment est fabriqué sur commande et expédié ou installé dans le monde entier, logistique convenue.',
       offer: [
         ['Microciment', 'Revêtements continus pour sols, murs et salles de bains, souvent sans démolir, après vérification du support.'],
@@ -81,6 +85,7 @@ export const fr: AreaLocaleCopy = {
         ['Pose ou expédition', 'Pose sur place, ou fabrication, mise en caisse, expédition et montage optionnel.'],
       ],
       faq: [
+        ['Puis-je demander des échantillons de couleur et de finition ?', 'Oui, nous préparons des échantillons sur demande après évaluation du support existant et des besoins du projet.'],
         ['Le microciment se pose-t-il sur un carrelage existant ?', 'Souvent oui, si le support est stable : nous le vérifions avant de confirmer.'],
         ['Expédiez-vous le mobilier à l’étranger ?', 'Oui, en caisse avec montage optionnel ; logistique et destination sont étudiées par projet.'],
         ['Quel est le prix au mètre carré ?', 'Nous ne publions pas de prix au m² : le devis dépend du support, de la surface et de la finition.'],
@@ -90,7 +95,7 @@ export const fr: AreaLocaleCopy = {
       slug: 'acheter-renover-louer-cefalu', nav: 'Acheter, rénover, louer', tagline: 'Visite avant achat, chantier à distance, gestion locative',
       title: 'Acheter, rénover et louer une maison à Cefalù',
       description: 'Visite technique avant achat, chantier suivi à distance par étapes, entreprise générale clés en main et gestion locative avec Cefalù Apartments.',
-      h1: 'Acheter, rénover, mettre en location', lede: 'De la visite avant l’acte notarié aux clés de votre maison de vacances : une entreprise de construction qui mène le chantier pendant que vous êtes en France ou en Belgique, puis un partenaire distinct pour la gestion locative.',
+      h1: 'Acheter, rénover, mettre en location', lede: 'De la visite avant l’acte notarié aux clés de votre maison de vacances : une entreprise de construction qui mène le chantier pendant que vous êtes en France ou en Belgique, puis un partenaire distinct pour la gestion locative. Nous accompagnons acheteurs et propriétaires autour de Cefalù, en distinguant travaux, vérifications professionnelles et gestion.',
       scope: 'Le chantier se déroule principalement dans un rayon d’environ 60 km autour de Cefalù. Nous ne sommes pas agents immobiliers et ne promettons aucun revenu : la gestion locative est assurée par le partenaire Cefalù Apartments sous contrat séparé.',
       offer: [
         ['Visite technique avant l’achat', 'Nous visitons le bien avec vous ou pour vous et signalons ce que les techniciens et le notaire mandatés doivent vérifier.'],
@@ -104,6 +109,7 @@ export const fr: AreaLocaleCopy = {
         ['Après la livraison', 'Si vous le souhaitez, mise en relation avec Cefalù Apartments pour la gestion.'],
       ],
       faq: [
+        permits,
         ['Puis-je suivre les travaux sans venir en Sicile ?', 'Oui : chaque étape est documentée par photos et rapport du directeur des travaux, avec des mises à jour WhatsApp entre-temps.'],
         ['Garantissez-vous un revenu locatif ?', 'Non. Cefalù Apartments gère le bien sous contrat séparé, sans rendement garanti.'],
         ['Dans quelles langues puis-je échanger ?', 'L’équipe et le partenaire parlent italien, anglais, français, néerlandais et espagnol ; pas forcément chaque personne toutes ces langues.'],

@@ -38,3 +38,17 @@ Dynamic public documents must retain the complete structured-data graph already 
 **Why:** A dynamic response retained only company data (and sometimes a minimal article), while hydration added the website, breadcrumbs, services and visible FAQs. Headings and even all visible text remained correct, hiding a client-only SEO dependency.
 
 **How to apply:** Compare initial and hydrated JSON-LD values as well as text. Restore the unchanged static generator rather than inventing a separate schema. Historical comparisons must retain organization/article values and verify exact static output. If a static graph omits a redundant Article.url, accept only the identical mainEntityOfPage plus identical URL#article identity, explicitly inventorying that reference normalization.
+
+Client metadata effects can run before the page's locale gate finishes loading
+its full public data. A navigation-only record is not enough to construct FAQ
+schema. Page-local metadata effects must also retain the shared company graph.
+
+**Why:** Direct SSR loads had complete data, but entering the professional network
+from a homepage attempted to map missing FAQs. The resulting error boundary
+then hid unrelated subsequent routes, producing many cascading audit failures.
+
+**How to apply:** Await the existing route-data readiness before generating the
+graph, cancel the pending update on route or editorial-status changes, and keep
+failure exclusions intact. Diagnose the first browser failure before treating
+later empty pages as independent regressions; verify a real cross-family click,
+not only direct loads or navigation after the data is already cached.

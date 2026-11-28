@@ -1176,3 +1176,31 @@ mtime_ms = 1795832271055
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/1f6f51d6-d950-4450-a00f-4a7ed014900b/7a950aa5-f369-4db4-bd04-ac2c903057ef"
 storage_version_token = "1795832378102473"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "P3e-pzgiyaO3FZY5PwEg2"
+uri = "file://generated-artifacts/pillar-seo/rapporto-schema-faq.html"
+type = "html"
+title = "Rapporto italiano — schema e FAQ pillar"
+description = "Fonti interne, matrice delle52 edizioni, esiti dei controlli, schermate e limiti. Candidato verificato, senza pubblicazione."
+logical_id = "76e80124-bd0c-43a2-aa82-6bea5a80bfc2"
+content_hash = "sha256:780a1c602013020dba4ba69031e51b570cf6ae60caaa82c2e3984c7d47b9171d"
+size = 314483
+mtime_ms = 1795837944464
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/76e80124-bd0c-43a2-aa82-6bea5a80bfc2/bf996fe9-ce7c-480b-9bbe-0fc43fb76ae7"
+storage_version_token = "1795837954321608"
+content_type = "text/html"
+
+[[outputs]]
+id = "tQMX9bdzZgck6Lsi0Mg8D"
+uri = "file://generated-artifacts/pillar-seo/matrice-pillar.csv"
+type = "table"
+title = "Matrice pagina e lingua"
+description = "52 righe con FAQ, limiti dei metadati, H1, schema e invarianti URL."
+logical_id = "81ad997e-60c1-4e74-bbb1-a7a2d3dfc708"
+content_hash = "sha256:429dbb4128a5903c79d7e482a9e66bf537995fd07fb62710591470bca667ca33"
+size = 4861
+mtime_ms = 1795837944416
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:265ff1b7-9981-4290-8d5a-24b3b84cd40a/81ad997e-60c1-4e74-bbb1-a7a2d3dfc708/129bbb19-4733-441e-a4ef-0b3463579aa6"
+storage_version_token = "1795837955150835"
+content_type = "text/csv"

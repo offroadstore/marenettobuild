@@ -6,6 +6,8 @@ export type AreaLocale = typeof FOUR_AREA_LOCALES[number];
 
 /** [title, text] pairs keep the localized files compact and positionally aligned with AREA_STRUCTURE. */
 export type Pair = [string, string];
+/** Optional supporting reference, not HTML embedded in an answer. */
+export type AreaFaq = [string, string, { guide: 'permits'; label: string; italianLabel: string }?];
 
 export type AreaText = {
   slug: string;
@@ -24,7 +26,7 @@ export type AreaText = {
   /** Offer items, same order as AREA_STRUCTURE[area].offer. */
   offer: Pair[];
   process: Pair[];
-  faq: Pair[];
+  faq: AreaFaq[];
 };
 
 export type AreaUi = {

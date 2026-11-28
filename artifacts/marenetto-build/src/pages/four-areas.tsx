@@ -14,6 +14,7 @@ import { atelierPath } from '@/content/atelier';
 import { professionalCopy } from '@/content/professionals';
 import { useActiveEditorial } from '@/lib/editorial-runtime';
 import { commercialRecord } from '@/content/commercial-release.mjs';
+import { areaFaqLink } from '@/content/four-areas/faq-links';
 import '@/styles/four-areas.css';
 
 const firstLink = (locale: string, keys: string[]) => {
@@ -27,7 +28,8 @@ export function FourAreaPillar({ page }: { page: FourAreaPage }) {
   const c = areaCopy(locale);
   const t = c.areas[area];
   const s = AREA_STRUCTURE[area];
-  const releasedArticles = useActiveEditorial().filter(entry=>entry.locale===locale && commercialRecord(entry)?.area===area);
+  const active = useActiveEditorial();
+  const releasedArticles = active.filter(entry=>entry.locale===locale && commercialRecord(entry)?.area===area);
   usePageMeta({ title: page.title, description: page.description, path: page.path });
   return <main className="fa" lang={locale} data-testid={`page-pillar-${area}`}>
     <section className="fa-hero">
@@ -74,7 +76,12 @@ export function FourAreaPillar({ page }: { page: FourAreaPage }) {
     <section className="fa-section" aria-labelledby="fa-faq">
       <div className="fa-wrap fa-faq">
         <h2 id="fa-faq" className="fa-h2">{c.ui.faqHeading}</h2>
-        <dl>{t.faq.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+        <dl>{t.faq.map(([q, a, reference]) => {
+          const link = areaFaqLink(locale, reference, active);
+          return <div key={q}><dt>{q}</dt><dd><p data-faq-answer="">{a}</p>
+            {link && <p><Link href={withCampaignParams(link.href)} hrefLang={link.lang} className="fa-link" data-faq-guide="">{link.label}</Link></p>}
+          </dd></div>;
+        })}</dl>
       </div>
     </section>
 

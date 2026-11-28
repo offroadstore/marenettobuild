@@ -2,12 +2,18 @@ import { getLocaleDirection } from '@/localization/locale-direction.mjs';
 import { useEffect } from 'react';
 import { NETWORK_PUBLIC_PAGES, networkCopy, networkImages, networkPublic, type NetworkPageRecord } from '@/content/network';
 import { networkStructuredData } from '@/content/network/schema';
-import { PUBLIC_SITE_ORIGIN } from './public-release-meta';
+import { applyPublicReleaseMetadata, PUBLIC_SITE_ORIGIN } from './public-release-meta';
+import { useActiveEditorial } from './editorial-runtime';
 
 /** Native editorial routes are not legacy library slugs: never rewrite them
  * through articlePath(), or translate already-native metadata a second time. */
 export function useNetworkMeta(page: NetworkPageRecord) {
+  const active = useActiveEditorial();
   useEffect(() => {
+    // Public routes must retain the same complete graph as SSR, including the
+    // company. The legacy preview graph below must not replace that graph.
+    if (window.location.pathname.replace(/\/+$/, '') === page.path.replace(/\/+$/, '') &&
+      applyPublicReleaseMetadata(page.path, active)) return;
     const copy = networkCopy(page.locale);
     const article = copy.articles[page.id];
     const eligible = networkPublic(page);
@@ -44,5 +50,5 @@ export function useNetworkMeta(page: NetworkPageRecord) {
     json.dataset.marenettoStructuredData = '';
     json.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': networkStructuredData(page, PUBLIC_SITE_ORIGIN) }).replaceAll('<', '\\u003c');
     document.head.appendChild(json);
-  }, [page.id, page.locale, page.path]);
+  }, [page.id, page.locale, page.path, active]);
 }

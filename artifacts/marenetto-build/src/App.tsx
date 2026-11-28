@@ -1319,12 +1319,25 @@ function PublicReleaseMetadata() {
   const active = useActiveEditorial();
   const status = useEditorialStatus();
   useEffect(() => {
-    if (status !== 'verified') {
+    const unavailable = () => {
       document.head.querySelectorAll('link[rel="canonical"], link[hreflang], script[type="application/ld+json"]').forEach(node => node.remove());
       document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow');
+    };
+    if (status !== 'verified') {
+      unavailable();
       return;
     }
-    applyPublicReleaseMetadata(pathname, active);
+    // The shared graph reads the visible network FAQs. A navigation index is
+    // not a complete article: wait for the existing locale loader before using it.
+    if (networkReadyForPath(pathname)) {
+      applyPublicReleaseMetadata(pathname, active);
+      return;
+    }
+    let current = true;
+    void loadNetworkForPath(pathname).then(() => {
+      if (current) applyPublicReleaseMetadata(pathname, active);
+    }).catch(() => { if (current) unavailable(); });
+    return () => { current = false; };
   }, [pathname, active, status]);
   return null;
 }
