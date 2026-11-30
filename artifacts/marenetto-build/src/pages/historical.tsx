@@ -19,6 +19,7 @@ import { FourAreasHome, AreaBreadcrumb, AreaPillarLink } from '@/pages/four-area
 import { PropertyManagementLink } from '@/pages/property-management';
 import { historicalPresentation } from '@/content/historical-presentation';
 import { imageDescription } from '@/content/image-descriptions';
+import { homeHeadings } from '@/localization/seo-overrides.mjs';
 // Historical service families outside the six categories (category pages get the block separately).
 const SERVICE_FAMILIES = new Set(['/ristrutturazioni-chiavi-in-mano-cefalu-e-palermo-marenetto', '/general-contractor']);
 const PUBLIC_SITE_ORIGIN = new URL(import.meta.env.VITE_PUBLIC_SITE_URL || 'https://preview.invalid').origin;
@@ -82,7 +83,7 @@ export function HistoricalContents({ page, actions }: { page: HistoricalPage; ac
   </div></section>;
   if (home) return <div className="mb-home mbh historical-home" data-historical-body="" lang={page.contentLanguage} onClick={preserveCampaign}>
     <section className="mbh-opening"><HeroPhoto altLocale={page.locale}><div className="mbh-hero__copy">
-      <h1 className="mbh-h1">{page.h1}</h1>
+      <h1 className="mbh-h1">{homeHeadings[page.locale] ?? page.h1}</h1>
       <BrandMotto locale={page.locale} placement="home" />
       <div data-preserved-ui="">{actions}</div>
     </div></HeroPhoto></section>{' '}
