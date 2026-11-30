@@ -16,6 +16,7 @@ import { useActiveEditorial } from '@/lib/editorial-runtime';
 import { commercialRecord } from '@/content/commercial-release.mjs';
 import { areaFaqLink } from '@/content/four-areas/faq-links';
 import '@/styles/four-areas.css';
+import { AreaZonesBlock } from '@/pages/phase3/ZonesPages';
 
 const firstLink = (locale: string, keys: string[]) => {
   for (const key of keys) { const href = resolveAreaLink(locale, key); if (href) return href; }
@@ -90,6 +91,7 @@ export function FourAreaPillar({ page }: { page: FourAreaPage }) {
         <ul>{releasedArticles.map(entry=><li key={entry.identity}><Link href={withCampaignParams(entry.path)}>{entry.content.title}</Link></li>)}</ul>
       </div>
     </section>}
+    <AreaZonesBlock locale={locale} area={area} />
     <section className="fa-cta" aria-labelledby="fa-cta-h">
       <div className="fa-wrap fa-cta__inner">
         <div><h2 id="fa-cta-h" className="fa-h2">{c.ui.ctaHeading}</h2><p>{c.ui.ctaText}</p></div>

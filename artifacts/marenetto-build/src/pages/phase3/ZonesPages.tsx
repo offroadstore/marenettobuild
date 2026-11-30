@@ -7,6 +7,34 @@ import { withCampaignParams } from '@/lib/campaign';
 import { ContactBlock } from './ContactBlock';
 import { travelCopy } from '@/content/phase3/travel-copy';
 import { TravelCoverageBlock, TravelIndexBlock } from './TravelPages';
+import { areaCopy, areaPage, isAreaLocale, AREA_STRUCTURE, type AreaId, type FourAreaPage } from '@/content/four-areas';
+import '@/styles/four-areas.css';
+import type { Topic } from '@/content/phase3/types';
+
+// Roadbook SEO punto 7: ogni tema di una zona porta all'area di servizio più vicina.
+const TOPIC_AREA: Record<Topic, AreaId> = {
+  stone: 'villas', purchase: 'villas', access: 'villas', winter: 'villas',
+  outdoor: 'outdoors', roof: 'outdoors', damp: 'surfaces', surfaces: 'surfaces',
+  rental: 'investment', remote: 'investment',
+};
+
+/** Le aree di servizio collegate ai temi di una zona, senza doppioni. */
+function placeAreas(locale: string, place: ServedPlace) {
+  if (!isAreaLocale(locale)) return [];
+  return [...new Set(place.topics.map(t => TOPIC_AREA[t]))].map(area => areaPage(locale, area)).filter((page): page is FourAreaPage => page !== undefined);
+}
+
+/** Roadbook SEO punto 7: le pagine di servizio locali elencano le zone servite. */
+export function AreaZonesBlock({ locale, area }: { locale: string; area: AreaId }) {
+  const c = PHASE3_COPY[locale];
+  if (!c || AREA_STRUCTURE[area].service !== 'local-building') return null;
+  return <section className="fa-section" aria-labelledby="fa-zones-h" data-testid="block-area-zones">
+    <div className="fa-wrap">
+      <h2 id="fa-zones-h" className="fa-h2">{c.ui.zonesNav}</h2>
+      <ul className="home-seo-zones">{SERVED_PLACES.map(p => <li key={p.slug}><Link href={withCampaignParams(placePath(locale, p.slug))} data-testid={`link-area-zone-${p.slug}`}>{p.name}</Link></li>)}</ul>
+    </div>
+  </section>;
+}
 
 const SETTINGS: Setting[] = ['coast', 'hill', 'mountain'];
 
@@ -53,11 +81,12 @@ export function PlacePage({ locale, place }: { locale: string; place: ServedPlac
   const c = PHASE3_COPY[locale]!;
   const [primary, ...secondary] = place.topics;
   const services = [...new Set(place.topics.flatMap(t => TOPIC_SERVICES[t]))];
+  const areas = placeAreas(locale, place);
   const neighbours = SERVED_PLACES.filter(p => p.setting === place.setting && p.slug !== place.slug).slice(0, 5);
   return <main id="main" className="mbh p3" data-testid={`page-place-${place.slug}`}>
     <header className="p3-hero p3-hero--place">
       <div className="mbh-wrap">
-        <nav className="p3-crumb" aria-label="Breadcrumb"><Link href={withCampaignParams(zonesPath(locale))} data-testid="link-back-zones">{c.ui.backToZones}</Link><span aria-hidden="true">/</span><span>{c.settings[place.setting].label}</span></nav>
+        <nav className="p3-crumb" aria-label="Breadcrumb">{isAreaLocale(locale) && <><Link href={withCampaignParams(locale === 'it' ? '/' : `/${locale}`)} data-testid="link-crumb-home">{areaCopy(locale).ui.home}</Link><span aria-hidden="true">/</span></>}<Link href={withCampaignParams(zonesPath(locale))} data-testid="link-back-zones">{c.ui.backToZones}</Link><span aria-hidden="true">/</span><span>{c.settings[place.setting].label}</span></nav>
         <h1 className="mbh-h1 p3-hero__title">{placeHeading(locale, place)}</h1>
         <p className="p3-hero__lead">{c.ui.placeIntro(place.name)}</p>
         {place.schemaType === 'Place' && <p className="p3-hero__aside">{c.ui.localityNote}</p>}
@@ -94,6 +123,10 @@ export function PlacePage({ locale, place }: { locale: string; place: ServedPlac
         <ul>{services.map(s => { const href = serviceHref(locale, s); return href ? <li key={s}><Link href={withCampaignParams(href)} className="mbh-link" data-testid={`link-service-${s}`}>{c.serviceLabels[s]}<ArrowRight size={15} aria-hidden="true" /></Link></li> : null; })}</ul>
       </div>
     </section>
+    {areas.length > 0 && <section className="mbh-wrap mbh-section" aria-labelledby="areas-h" data-testid="block-place-areas">
+      <h2 id="areas-h" className="mbh-h3">{areaCopy(locale).ui.readMore}</h2>
+      <ul className="fa-place-links">{areas.map(page => <li key={page.path}><Link href={withCampaignParams(page.path)} className="mbh-link" data-testid={`link-place-area-${page.area}`}>{page.nav}<ArrowRight size={15} aria-hidden="true" /></Link></li>)}</ul>
+    </section>}
     <TravelCoverageBlock locale={locale} />
     <ContactBlock id="place" locale={locale} heading={c.ui.contactHeading} text={c.ui.contactText} subject={`${place.name} — Marenetto Build`} message={c.ui.whatsappMessage(place.name)} />
     <nav className="mbh-wrap mbh-section p3-more" aria-labelledby="more-h">
