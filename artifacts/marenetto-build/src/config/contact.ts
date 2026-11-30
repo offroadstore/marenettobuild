@@ -49,7 +49,7 @@ export function companyServiceAreas() {
 export function companyStructuredData(origin: string) {
   return {
     '@type': 'GeneralContractor', '@id': `${origin}/#organization`,
-    name: COMPANY_CONTACT.name, url: `${origin}/`, logo: `${origin}/favicon.svg`,
+    name: COMPANY_CONTACT.name, url: `${origin}/`, logo: { '@type': 'ImageObject', url: `${origin}/icon-512.png`, width: 512, height: 512 },
     legalName: COMPANY_CONTACT.legalName, taxID: COMPANY_CONTACT.vatId,
     email: COMPANY_CONTACT.email, telephone: COMPANY_PHONE.e164,
     image: `${origin}/media/home/cefalu-hero-left-1672.jpg`,

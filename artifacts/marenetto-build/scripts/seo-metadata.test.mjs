@@ -45,8 +45,8 @@ test('all twelve home editions have native search copy before JavaScript', () =>
     titles.add(actual.title); descriptions.add(actual.description);
   }
   assert.equal(titles.size, 12); assert.equal(descriptions.size, 12);
-  assert.match(searchCopy({id:'home',locale:'en'}).title, /Construction and renovation/);
-  assert.match(searchCopy({id:'home',locale:'de'}).title, /Bauen und Hausrenovierung/);
+  assert.match(searchCopy({id:'home',locale:'en'}).title, /Builder & renovation company in Cefalù/);
+  assert.match(searchCopy({id:'home',locale:'de'}).title, /Bauunternehmen & Renovierung in Cefalù/);
 });
 
 test('shared metadata keeps specific live SEO and replaces generic historical core labels', () => {

@@ -22,7 +22,7 @@ const SRC = `${import.meta.env.BASE_URL}brand/current-logo.png`;
  */
 export function Logo({ variant = 'light' }: { variant?: 'light' | 'dark' }) {
   return <span className={`mb-logo mb-logo--${variant}`} dir="ltr">
-    <span className="mb-logo__crop mb-logo__crop--m"><img src={SRC} alt="" width={1536} height={560} decoding="async" /></span>
+    <span className="mb-logo__crop mb-logo__crop--m"><img src={SRC} alt="Marenetto Build" width={1536} height={560} decoding="async" /></span>
     <span className="mb-logo__stack">
       <span className="mb-logo__crop mb-logo__crop--name"><img src={SRC} alt="" width={1536} height={560} decoding="async" /></span>
       <span className="mb-logo__bar" aria-hidden="true">BUILD.COM</span>

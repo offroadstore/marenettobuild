@@ -1,6 +1,7 @@
 // Search presentation only: no mutation of documentary bodies, approvals or
 // translation provenance. Topics describe the integrated page, not new claims.
 import { detailedDescription } from './search-details.mjs';
+import { seoOverride } from './seo-overrides.mjs';
 const keys = [
   'home','services','process','abroad','request','contact','articles','guides',
   'comprare-e-ristrutturare-casa-a-cefalu-guida-tecnica-ai-5-controlli-essenziali',
@@ -242,5 +243,6 @@ export function searchCopy(edition) {
     ['custom-furniture','sicily-travel'].includes(edition.id);
   const description=specificDescriptions[edition.id]?.[edition.locale] ?? descriptionExceptions[edition.locale+':'+edition.id] ??
     (safeOriginal ? original : detailedDescription(edition,topic) ?? select(alternatives.map(t=>`${topic}. ${t}`),140,160));
-  return {title,description};
+  const manual=seoOverride(edition);
+  return manual ? {title:manual.title??title,description:manual.description??description} : {title,description};
 }
