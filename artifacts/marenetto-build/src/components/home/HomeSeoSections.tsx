@@ -29,7 +29,8 @@ export function HomeSeoSections({ locale }: { locale: string }) {
       <div className="fa-wrap">
         <h2 id="home-services-h" className="fa-h2">{c.servicesHeading}</h2>
         <ul className="fa-offer">
-          {c.services.map(s => { const href = serviceHref(locale, s.link); return <li key={s.title}>
+          {c.services.map((s, i) => { const href = serviceHref(locale, s.link); return <li key={s.title}>
+            <span className="fa-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <div><h3>{s.title}</h3><p>{s.text}</p>
               {href && <Link href={withCampaignParams(href)} className="fa-link" data-testid="link-home-service">{c.readMore}<ArrowRight size={14} aria-hidden="true" /></Link>}
             </div>
