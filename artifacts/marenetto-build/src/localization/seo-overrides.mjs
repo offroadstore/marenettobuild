@@ -95,11 +95,11 @@ const homeTitles = {
   es: 'Empresa de construcción y reformas en Cefalù',
   nl: 'Aannemer voor renovatie en nieuwbouw in Cefalù',
   pt: 'Empresa de construção e remodelação em Cefalù',
-  ru: 'Строительная компания и ремонт в Чефалу',
+  ru: 'Строительная компания в Чефалу, Сицилия',
   pl: 'Firma budowlana i remonty domów w Cefalù',
-  sv: 'Byggföretag och husrenovering i Cefalù',
-  no: 'Byggefirma og boligrenovering i Cefalù',
-  da: 'Byggefirma og husrenovering i Cefalù',
+  sv: 'Byggföretag i Cefalù på Sicilien',
+  no: 'Byggefirma i Cefalù på Sicilia',
+  da: 'Byggefirma i Cefalù på Sicilien',
 };
 
 // Copia compatta di SERVED_PLACES (src/content/phase3/places.ts): ambiente e
