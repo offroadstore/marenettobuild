@@ -20,6 +20,7 @@ import { PropertyManagementLink } from '@/pages/property-management';
 import { historicalPresentation } from '@/content/historical-presentation';
 import { imageDescription } from '@/content/image-descriptions';
 import { homeHeadings } from '@/localization/seo-overrides.mjs';
+import { HomeSeoSections } from '@/components/home/HomeSeoSections';
 // Historical service families outside the six categories (category pages get the block separately).
 const SERVICE_FAMILIES = new Set(['/ristrutturazioni-chiavi-in-mano-cefalu-e-palermo-marenetto', '/general-contractor']);
 const PUBLIC_SITE_ORIGIN = new URL(import.meta.env.VITE_PUBLIC_SITE_URL || 'https://preview.invalid').origin;
@@ -84,6 +85,7 @@ export function HistoricalContents({ page, actions }: { page: HistoricalPage; ac
       <div data-preserved-ui="">{actions}</div>
     </div></HeroPhoto></section>{' '}
     <FourAreasHome locale={page.locale} />
+    <HomeSeoSections locale={page.locale} />
     {homeData && <HistoricalHomeSections home={homeData} locale={page.locale} />}
   </div>;
   if (page.family === '/recensioni') return <section className="mbx mbx-section" lang={page.locale}>
