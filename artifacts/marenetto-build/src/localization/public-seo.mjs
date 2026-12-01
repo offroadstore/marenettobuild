@@ -80,6 +80,10 @@ export function releaseMetadata(edition, html = '', entries = []) {
   if (String(edition.source).startsWith('four-areas:') && !edition.activeSeoTitle && !edition.activeSeoDescription) {
     return { title: edition.title, description: edition.description };
   }
+  // Roadbook SEO punti 8-9: pagine servizio con titolo e descrizione scritti a mano.
+  if (String(edition.source).startsWith('service-landing:') && !edition.activeSeoTitle && !edition.activeSeoDescription) {
+    return { title: edition.title, description: edition.description };
+  }
   const search = searchCopy(edition);
   if (search && !edition.activeSeoTitle && !edition.activeSeoDescription) return search;
   if (edition.kind === 'legal') return {

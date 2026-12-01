@@ -10,6 +10,7 @@ import {
   professionalPath, resolveAreaLink, type AreaId, type FourAreaPage, type ProjectPage,
 } from '@/content/four-areas';
 import { propertyPath } from '@/content/property-management';
+import { SERVICE_LANDING_AREA, SERVICE_LANDING_IDS, isServiceLandingLocale, serviceLandingCopy, serviceLandingPath } from '@/content/service-landings';
 import { atelierPath } from '@/content/atelier';
 import { professionalCopy } from '@/content/professionals';
 import { useActiveEditorial } from '@/lib/editorial-runtime';
@@ -61,6 +62,11 @@ export function FourAreaPillar({ page }: { page: FourAreaPage }) {
             </li>;
           })}
         </ol>
+        {isServiceLandingLocale(locale) && <ul className="fa-place-links" data-testid="pillar-service-landings">
+          {SERVICE_LANDING_IDS.filter(id => SERVICE_LANDING_AREA[id] === area).map(id => <li key={id}>
+            <Link href={withCampaignParams(serviceLandingPath(locale, id)!)} className="fa-link">{serviceLandingCopy(locale, id).h1}<ArrowRight size={14} aria-hidden="true" /></Link>
+          </li>)}
+        </ul>}
       </div>
     </section>
 

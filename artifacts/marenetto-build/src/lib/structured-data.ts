@@ -7,6 +7,7 @@ import { canonicalEdition, type Edition } from '@/localization/edition-inventory
 import { serviceCopy } from '@/content/service-offers';
 import { localBuildingArea } from '@/config/service-area';
 import { propertyCopy } from '@/content/property-management';
+import { serviceLandingByPath, serviceLandingCopy, SERVICE_LANDING_UI } from '@/content/service-landings';
 import { atelierCopy } from '@/content/atelier';
 import { historicalInventory, historicalDocument, historicalLoaded } from '@/content/historical';
 import { networkPageByPath } from '@/content/network';
@@ -145,6 +146,26 @@ export function editionStructuredData(edition: Edition, origin: string) {
       name: text.h1, description: text.lead, serviceType: text.offer.map(([name]) => name).join(', '),
       provider: { '@id': `${origin}/#organization` }, areaServed: { '@type': 'Place', name: 'Worldwide' } });
     graph.push({ '@type': 'FAQPage', '@id': `${canonical}#faq`, inLanguage: edition.locale,
+      mainEntity: text.faq.map(([name, answer]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: answer } })) });
+    return graph;
+  }
+  const landing = edition.source.startsWith('service-landing:') ? serviceLandingByPath(edition.path) : undefined;
+  if (landing) {
+    // Roadbook SEO punti 8-9: Service + FAQPage + briciole Home > Servizi > pagina, come nella pagina visibile.
+    const text = serviceLandingCopy(landing.locale, landing.id);
+    const ui = SERVICE_LANDING_UI[landing.locale];
+    const services = (publicPagesForSd as Record<string, Record<string, { path: string }>>)[landing.locale]?.services?.path;
+    const crumbs = graph.findIndex(item => item['@type'] === 'BreadcrumbList');
+    if (crumbs >= 0) graph.splice(crumbs, 1);
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: ui.home, item: `${origin}${landing.locale === 'it' ? '/' : `/${landing.locale}/`}` },
+      ...(services ? [{ '@type': 'ListItem', position: 2, name: ui.services, item: `${origin}${services}` }] : []),
+      { '@type': 'ListItem', position: services ? 3 : 2, name: text.nav, item: canonical },
+    ] });
+    graph.push({ '@type': 'Service', '@id': `${canonical}#service`, url: canonical, inLanguage: landing.locale,
+      name: text.h1, description: text.lead, serviceType: text.serviceType.join(', '),
+      provider: { '@id': `${origin}/#organization` }, areaServed: localBuildingArea });
+    graph.push({ '@type': 'FAQPage', '@id': `${canonical}#faq`, inLanguage: landing.locale,
       mainEntity: text.faq.map(([name, answer]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: answer } })) });
     return graph;
   }
