@@ -66,6 +66,8 @@ import { discloseHTMLImages } from '@/config/image-provenance';
 import { InformationMetadata } from '@/components/InformationMetadata';
 import { propertyCopy, propertyPageByPath, propertyPath } from '@/content/property-management';
 import { PropertyManagementPage, PropertyManagementLink } from '@/lib/public-page-slots';
+import { serviceLandingByPath } from '@/content/service-landings';
+import { ServiceLandingView } from '@/pages/service-landing';
 import '@/styles/property-navigation.css';
 import { requestServiceSelection } from '@/lib/request-service';
 import { ABOUT_EQUIVALENTS } from '@/content/four-areas/about';
@@ -1098,6 +1100,8 @@ function Router({ pathOverride }: { pathOverride?: string } = {}) {
   const legal = legalPages.find(content => content.path === path);
   if (legal?.path === '/cookie') return <InformationShell lang="it"><LegalNoticePage lang="it" kind="cookies" /></InformationShell>;
   if (legal) return <div className="site-shell" lang="it" dir="ltr"><Header lang="it" page="contact" editionId={legal.path.slice(1)} /><LegalContents content={legal} /><Footer lang="it" /></div>;
+  const landing = serviceLandingByPath(path);
+  if (landing) return <LocaleGate lang={landing.locale}><InformationShell lang={landing.locale}><ServiceLandingView page={landing} /></InformationShell></LocaleGate>;
   const phase3 = phase3PageByPath(path);
   const property = propertyPageByPath(path);
   const atelier = atelierPageByPath(path);

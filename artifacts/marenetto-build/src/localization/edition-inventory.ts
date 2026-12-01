@@ -14,6 +14,7 @@ import { legalPath, noticeCopy } from '@/content/legal-notices';
 import { legalPages } from '@/content/legal';
 import { PHASE3_PAGES } from '@/content/phase3';
 import { PROPERTY_PAGES } from '@/content/property-management';
+import { SERVICE_LANDING_PAGES } from '@/content/service-landings';
 import { NETWORK_PUBLIC_PAGES, networkCopy } from '@/content/network';
 import { NETWORK_SERVICE_IDS } from '@/content/network/types';
 import { ATELIER_PAGES } from '@/content/atelier';
@@ -205,6 +206,13 @@ for (const page of PROPERTY_PAGES) {
     approval: 'Owner-authorized property-management service prepared for republish; no independent business or native-speaker certification',
     source: 'property-management:owner-declarations', sitemap: true });
 }
+// Roadbook SEO punti 8-9: pagine servizio dedicate (microcemento; tetti e coperture), IT/EN.
+for (const page of SERVICE_LANDING_PAGES) {
+  if (editions.some(edition => edition.path.replace(/\/+$/, '') === page.path)) throw new Error(`Service landing route collision: ${page.path}`);
+  editions.push({ ...page, kind: 'core', contentLanguage: page.locale, state: 'published',
+    approval: 'Owner mandate for Roadbook SEO 2026-11 (points 8-9); site facts only, no invented prices, dates or projects',
+    source: 'service-landing:roadbook-seo', sitemap: true });
+}
 // Atelier: thirteen editions; the Arabic one follows the Arabic release gate below.
 for (const page of ATELIER_PAGES) {
   if (editions.some(edition => edition.path.replace(/\/+$/, '') === page.path)) throw new Error(`Atelier route collision: ${page.path}`);
@@ -315,6 +323,7 @@ export function reviewPathForEdition(edition: Edition) {
   // New archive compositions have real localized paths, not routable historical ids.
   // Preserve the existing article/core previews; do not invent /historical:/... URLs.
   if (edition.source.startsWith('arabic-archives:')) return edition.path;
+  if (edition.source.startsWith('service-landing:')) return edition.path;
   if (edition.id === 'property-management' || edition.id === 'atelier' || edition.id === 'professionals' || edition.id === 'professional-downloads') return edition.path;
   if (edition.source.startsWith('network:')) return edition.path;
   if (edition.source.startsWith('phase3:') || edition.source.startsWith('phase4:')) return edition.path;
