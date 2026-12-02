@@ -5,7 +5,7 @@
 // - Cose di Casa, "Quanto costa ristrutturare casa" (23/05/2025);
 // - Regione Siciliana, proroga del Prezzario unico regionale per il 2026 (D.A. n. 3/Gab del 06/03/2026).
 // Nessuna cifra di Marenetto Build: i prezzi dell'impresa si danno solo con preventivo dopo sopralluogo.
-import type { ServiceLandingCopy, ServiceLandingLocale } from './index';
+import type { ServiceLandingCopy } from './index';
 
 const PHONE = '+39 333 936 3007';
 const UPDATED = '2026-12-02';
@@ -26,7 +26,7 @@ const SOURCES_EN = [
   { label: 'Sicilian Region – 2026 extension of the regional public works price list (in Italian)', url: SOURCES_IT[4].url, note: 'Official price list for public works, valid until 31 December 2026 (decree 3/Gab of 6 March 2026).' },
 ];
 
-export const GUIDE_LANDING_COPY: Record<ServiceLandingLocale, ServiceLandingCopy> = {
+export const GUIDE_LANDING_COPY: Record<'it' | 'en', ServiceLandingCopy> = {
   it: {
     slug: 'quanto-costa-ristrutturare-casa-cefalu',
     title: 'Quanto costa ristrutturare casa a Cefalù | Marenetto Build',

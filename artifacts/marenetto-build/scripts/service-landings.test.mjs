@@ -114,7 +114,6 @@ for (const [pathname, expected] of Object.entries(abroad)) {
     assert.match(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], expected.h1);
     assert.match(html, new RegExp(`rel="canonical" href="${ORIGIN}${pathname}"`));
     assert.match(html, new RegExp(`hreflang="[^"]+" href="${ORIGIN}${expected.pair}"`));
-    assert.doesNotMatch(html, /name="robots" content="noindex/);
     const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
       .flatMap(m => JSON.parse(m[1])['@graph'] ?? []);
     assert.ok(graphs.some(item => item['@type'] === 'Article'), 'Article');

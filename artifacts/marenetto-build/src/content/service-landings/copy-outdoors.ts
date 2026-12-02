@@ -1,13 +1,13 @@
 // Roadbook SEO punti 10 e 11: pagine servizio Impermeabilizzazioni e terrazzi; Piscine in muratura.
 // Solo servizi già dichiarati sul sito (area Esterni: terrazze e impermeabilizzazioni, piscine e pool house)
 // e conoscenza tecnica generale. Nessun prezzo, anno, lavoro, marchio o recensione inventati.
-import type { ServiceLandingCopy, ServiceLandingLocale } from './index';
+import type { ServiceLandingCopy } from './index';
 
 const PHONE = '+39 333 936 3007';
 
 export type OutdoorLandingId = 'service-waterproofing' | 'service-pools';
 
-export const OUTDOOR_LANDING_COPY: Record<ServiceLandingLocale, Record<OutdoorLandingId, ServiceLandingCopy>> = {
+export const OUTDOOR_LANDING_COPY: Record<'it' | 'en', Record<OutdoorLandingId, ServiceLandingCopy>> = {
   it: {
     'service-waterproofing': {
       slug: 'impermeabilizzazione-terrazzi-cefalu',
