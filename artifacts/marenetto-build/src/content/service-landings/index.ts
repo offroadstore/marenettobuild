@@ -4,7 +4,7 @@
 // generale: nessun prezzo, anno, lavoro, marchio o recensione inventati.
 import { SERVICE_LANDING_COPY } from './copy';
 
-export const SERVICE_LANDING_IDS = ['service-microcement', 'service-roofs', 'service-waterproofing', 'service-pools'] as const;
+export const SERVICE_LANDING_IDS = ['service-microcement', 'service-roofs', 'service-waterproofing', 'service-pools', 'guide-renovation-costs'] as const;
 export type ServiceLandingId = typeof SERVICE_LANDING_IDS[number];
 export const SERVICE_LANDING_LOCALES = ['it', 'en'] as const;
 export type ServiceLandingLocale = typeof SERVICE_LANDING_LOCALES[number];
@@ -35,6 +35,12 @@ export type ServiceLandingCopy = {
   ctaHeading: string;
   ctaText: string;
   cta: string;
+  /** Pagine guida (punto 13): Article al posto di Service, data di aggiornamento e fonti citate. */
+  schema?: 'Service' | 'Article';
+  updated?: string;
+  updatedLabel?: string;
+  sourcesHeading?: string;
+  sources?: { label: string; url: string; note: string }[];
 };
 export type ServiceLandingUi = { home: string; services: string; breadcrumbLabel: string; allZones: string };
 
@@ -46,6 +52,7 @@ export const SERVICE_LANDING_UI: Record<ServiceLandingLocale, ServiceLandingUi> 
 /** Area di servizio (four-areas) a cui ogni pagina appartiene, per i collegamenti interni. */
 export const SERVICE_LANDING_AREA: Record<ServiceLandingId, 'surfaces' | 'villas' | 'outdoors'> = {
   'service-microcement': 'surfaces', 'service-roofs': 'villas', 'service-waterproofing': 'outdoors', 'service-pools': 'outdoors',
+  'guide-renovation-costs': 'villas',
 };
 
 export function isServiceLandingLocale(locale: string): locale is ServiceLandingLocale {

@@ -41,6 +41,16 @@ const GUIDES: Record<ServiceLandingId, Record<ServiceLandingLocale, RelatedLink[
       { href: '/en/sea-view-terraces-sicily', label: 'Sea-view terraces in Sicily' },
     ],
   },
+  'guide-renovation-costs': {
+    it: [
+      { href: '/ricerca-infiltrazioni-d-acqua-e-umidita-come-intervenire-senza-demolizioni/', label: 'Infiltrazioni e umidità in casa: come intervenire' },
+      { href: '/cappotto-termico-vs-intonaco-termico-cefalu', label: 'Cappotto termico o intonaco termico?' },
+    ],
+    en: [
+      { href: '/en/water-and-moisture-leak-detection-how-to-address-it-without-demolition/', label: 'Water leaks and damp: finding and fixing them' },
+      { href: '/en/thermal-insulation-vs-thermal-plaster-the-best-choice-for-sicily/', label: 'External insulation or thermal plaster?' },
+    ],
+  },
   'service-pools': {
     it: [
       { href: '/piscine-pool-house-sicilia', label: 'Piscine e pool house: progettare gli esterni' },
@@ -88,6 +98,7 @@ export function ServiceLandingView({ page }: { page: LandingPage }) {
         <h1 className="fa-h1" data-testid="text-service-landing-title">{c.h1}</h1>
         <p className="fa-lede">{c.lead}</p>
         <p className="fa-scope">{c.scope}</p>
+        {c.updated && c.updatedLabel && <p className="fa-scope"><time dateTime={c.updated}>{c.updatedLabel}</time></p>}
       </div>
     </section>
 
@@ -124,6 +135,15 @@ export function ServiceLandingView({ page }: { page: LandingPage }) {
         <Link href={withCampaignParams(zonesPath(locale))} className="fa-link">{ui.allZones}<ArrowRight size={14} aria-hidden="true" /></Link>
       </div>
     </section>
+
+    {c.sources && c.sourcesHeading && <section className="fa-section" aria-labelledby="sl-sources">
+      <div className="fa-wrap fa-narrow">
+        <h2 id="sl-sources" className="fa-h2">{c.sourcesHeading}</h2>
+        <ul className="home-seo-why" data-testid="list-service-landing-sources">
+          {c.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>: {source.note}</li>)}
+        </ul>
+      </div>
+    </section>}
 
     <section className="fa-section fa-section--tint" aria-labelledby="sl-related">
       <div className="fa-wrap fa-narrow">

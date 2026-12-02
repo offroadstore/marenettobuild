@@ -162,7 +162,12 @@ export function editionStructuredData(edition: Edition, origin: string) {
       ...(services ? [{ '@type': 'ListItem', position: 2, name: ui.services, item: `${origin}${services}` }] : []),
       { '@type': 'ListItem', position: services ? 3 : 2, name: text.nav, item: canonical },
     ] });
-    graph.push({ '@type': 'Service', '@id': `${canonical}#service`, url: canonical, inLanguage: landing.locale,
+    if (text.schema === 'Article') graph.push({ '@type': 'Article', '@id': `${canonical}#article`, url: canonical, mainEntityOfPage: canonical,
+      inLanguage: landing.locale, headline: text.h1, description: text.description,
+      author: { '@id': `${origin}/#organization` }, publisher: { '@id': `${origin}/#organization` },
+      ...(text.updated ? { dateModified: text.updated } : {}),
+      ...(text.sources ? { citation: text.sources.map(source => source.url) } : {}) });
+    else graph.push({ '@type': 'Service', '@id': `${canonical}#service`, url: canonical, inLanguage: landing.locale,
       name: text.h1, description: text.lead, serviceType: text.serviceType.join(', '),
       provider: { '@id': `${origin}/#organization` }, areaServed: localBuildingArea });
     graph.push({ '@type': 'FAQPage', '@id': `${canonical}#faq`, inLanguage: landing.locale,

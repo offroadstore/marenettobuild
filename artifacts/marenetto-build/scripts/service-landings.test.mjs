@@ -62,3 +62,36 @@ test('immagini WebP ottimizzate delle quattro aree', async () => {
     assert.ok(large.size < 200 * 1024, `${name}-960 ${large.size}`);
   }
 });
+
+// Roadbook SEO punto 13: guida ai costi (IT/EN) con Article, FAQPage, fonti citate e data di aggiornamento.
+const guides = {
+  '/quanto-costa-ristrutturare-casa-cefalu': { pair: '/en/renovation-costs-cefalu-sicily', h1: /Quanto costa ristrutturare casa a Cefalù/ },
+  '/en/renovation-costs-cefalu-sicily': { pair: '/quanto-costa-ristrutturare-casa-cefalu', h1: /House renovation costs in Cefalù/ },
+};
+for (const [pathname, expected] of Object.entries(guides)) {
+  test(`guida costi ${pathname}`, async () => {
+    const file = manifest.pages[pathname];
+    assert.ok(file, `manca nel manifest: ${pathname}`);
+    const html = await readFile(path.join(dist, file), 'utf8');
+    const title = decode(html.match(/<title>([^<]+)<\/title>/)?.[1] ?? '');
+    const description = decode(html.match(/name="description" content="([^"]+)"/)?.[1] ?? '');
+    assert.ok(len(title) >= 45 && len(title) <= 62, `titolo ${len(title)}: ${title}`);
+    assert.ok(len(description) >= 135 && len(description) <= 160, `descrizione ${len(description)}: ${description}`);
+    assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
+    assert.match(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], expected.h1);
+    assert.match(html, new RegExp(`rel="canonical" href="${ORIGIN}${pathname}"`));
+    assert.match(html, new RegExp(`hreflang="[^"]+" href="${ORIGIN}${expected.pair}"`));
+    const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(m => JSON.parse(m[1])['@graph'] ?? []);
+    const article = graphs.find(item => item['@type'] === 'Article');
+    assert.ok(article, 'Article');
+    assert.ok(article.citation.some(url => url.includes('agenziaentrate.gov.it')), 'fonte Agenzia delle Entrate');
+    assert.ok(graphs.some(item => item['@type'] === 'FAQPage'), 'FAQPage');
+    assert.ok(!graphs.some(item => item['@type'] === 'Service'), 'una guida non è un Service');
+    assert.match(html, /agenziaentrate\.gov\.it/);
+  });
+}
+test('la guida costi è nella sitemap', async () => {
+  const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
+  for (const pathname of Object.keys(guides)) assert.ok(sitemap.includes(`<loc>${ORIGIN}${pathname}</loc>`), pathname);
+});
