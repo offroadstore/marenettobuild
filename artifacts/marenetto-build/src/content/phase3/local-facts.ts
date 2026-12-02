@@ -135,10 +135,11 @@ export function localFactRows(lang: Lang, place: ServedPlace, facts: LocalFacts)
   const ui = LOCAL_UI[lang];
   const zone = climateZone(facts.degreeDays);
   const gg = lang === 'it' ? 'gradi giorno' : lang === 'en' ? 'degree days' : 'Gradtage';
-  const of = facts.municipality ? (lang === 'it' ? ` (comune di ${facts.municipality})` : lang === 'en' ? ` (municipality of ${facts.municipality})` : ` (Gemeinde ${facts.municipality})`) : '';
+  const of = facts.municipality ? (lang === 'it' ? `, comune di ${facts.municipality}` : lang === 'en' ? `, municipality of ${facts.municipality}` : `, Gemeinde ${facts.municipality}`) : '';
   const rows: [string, string][] = [];
-  if (facts.altitude) rows.push([ui.altitude, lang === 'it' ? `circa ${facts.altitude} m` : lang === 'en' ? `about ${facts.altitude} m` : `etwa ${facts.altitude} m`]);
-  rows.push([ui.climate, `${zone} (${n(facts.degreeDays, lang)} ${gg})${of}`]);
+  const alt = facts.altitude ? n(Number(facts.altitude), lang) : '';
+  if (facts.altitude) rows.push([ui.altitude, lang === 'it' ? `circa ${alt} m` : lang === 'en' ? `about ${alt} m` : `etwa ${alt} m`]);
+  rows.push([ui.climate, `${zone} (${n(facts.degreeDays, lang)} ${gg}${of})`]);
   rows.push([ui.seismic, lang === 'it' ? '2 (su una scala da 1, la più alta, a 4)' : lang === 'en' ? '2 (on a scale from 1, the highest, to 4)' : '2 (auf einer Skala von 1, der höchsten, bis 4)']);
   rows.push([ui.park, facts.madoniePark ? ui.yes : ui.no]);
   rows.push([ui.metro, facts.metro]);
