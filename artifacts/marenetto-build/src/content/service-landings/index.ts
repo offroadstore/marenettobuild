@@ -4,9 +4,9 @@
 // generale: nessun prezzo, anno, lavoro, marchio o recensione inventati.
 import { SERVICE_LANDING_COPY } from './copy';
 
-export const SERVICE_LANDING_IDS = ['service-microcement', 'service-roofs', 'service-waterproofing', 'service-pools', 'guide-renovation-costs'] as const;
+export const SERVICE_LANDING_IDS = ['service-microcement', 'service-roofs', 'service-waterproofing', 'service-pools', 'guide-renovation-costs', 'guide-from-abroad'] as const;
 export type ServiceLandingId = typeof SERVICE_LANDING_IDS[number];
-export const SERVICE_LANDING_LOCALES = ['it', 'en'] as const;
+export const SERVICE_LANDING_LOCALES = ['it', 'en', 'de'] as const;
 export type ServiceLandingLocale = typeof SERVICE_LANDING_LOCALES[number];
 
 export type ServiceLandingSection = { heading: string; paragraphs: string[]; bullets?: string[] };
@@ -47,24 +47,32 @@ export type ServiceLandingUi = { home: string; services: string; breadcrumbLabel
 export const SERVICE_LANDING_UI: Record<ServiceLandingLocale, ServiceLandingUi> = {
   it: { home: 'Home', services: 'Servizi', breadcrumbLabel: 'Percorso', allZones: 'Tutte le zone servite' },
   en: { home: 'Home', services: 'Services', breadcrumbLabel: 'Breadcrumb', allZones: 'All the areas we serve' },
+  de: { home: 'Startseite', services: 'Leistungen', breadcrumbLabel: 'Navigationspfad', allZones: 'Alle Orte, in denen wir arbeiten' },
 };
 
 /** Area di servizio (four-areas) a cui ogni pagina appartiene, per i collegamenti interni. */
-export const SERVICE_LANDING_AREA: Record<ServiceLandingId, 'surfaces' | 'villas' | 'outdoors'> = {
+export const SERVICE_LANDING_AREA: Record<ServiceLandingId, 'surfaces' | 'villas' | 'outdoors' | 'investment'> = {
   'service-microcement': 'surfaces', 'service-roofs': 'villas', 'service-waterproofing': 'outdoors', 'service-pools': 'outdoors',
-  'guide-renovation-costs': 'villas',
+  'guide-renovation-costs': 'villas', 'guide-from-abroad': 'investment',
 };
 
 export function isServiceLandingLocale(locale: string): locale is ServiceLandingLocale {
   return (SERVICE_LANDING_LOCALES as readonly string[]).includes(locale);
 }
 
+/** Non tutte le pagine esistono in tutte le lingue (punti 14-15: guida estero solo EN e DE). */
+export function hasServiceLandingCopy(locale: string, id: ServiceLandingId): locale is ServiceLandingLocale {
+  return isServiceLandingLocale(locale) && Boolean(SERVICE_LANDING_COPY[locale][id]);
+}
+
 export function serviceLandingCopy(locale: ServiceLandingLocale, id: ServiceLandingId): ServiceLandingCopy {
-  return SERVICE_LANDING_COPY[locale][id];
+  const copy = SERVICE_LANDING_COPY[locale][id];
+  if (!copy) throw new Error(`Missing service landing copy: ${locale} ${id}`);
+  return copy;
 }
 
 export function serviceLandingPath(locale: string, id: ServiceLandingId) {
-  if (!isServiceLandingLocale(locale)) return undefined;
+  if (!hasServiceLandingCopy(locale, id)) return undefined;
   return `${locale === 'it' ? '' : `/${locale}`}/${serviceLandingCopy(locale, id).slug}`;
 }
 
@@ -73,7 +81,7 @@ export type ServiceLandingPage = {
 };
 
 export const SERVICE_LANDING_PAGES: ServiceLandingPage[] = SERVICE_LANDING_LOCALES.flatMap(locale =>
-  SERVICE_LANDING_IDS.map(id => {
+  SERVICE_LANDING_IDS.filter(id => hasServiceLandingCopy(locale, id)).map(id => {
     const c = serviceLandingCopy(locale, id);
     return { id, locale, path: serviceLandingPath(locale, id)!, title: c.title, description: c.description };
   }));

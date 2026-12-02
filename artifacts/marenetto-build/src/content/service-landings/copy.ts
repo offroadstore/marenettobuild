@@ -1,10 +1,11 @@
 import type { ServiceLandingCopy, ServiceLandingId, ServiceLandingLocale } from './index';
 import { OUTDOOR_LANDING_COPY } from './copy-outdoors';
 import { GUIDE_LANDING_COPY } from './copy-guides';
+import { ABROAD_GUIDE_COPY } from './copy-abroad';
 
 const PHONE = '+39 333 936 3007';
 
-export const SERVICE_LANDING_COPY: Record<ServiceLandingLocale, Record<ServiceLandingId, ServiceLandingCopy>> = {
+export const SERVICE_LANDING_COPY: Record<ServiceLandingLocale, Partial<Record<ServiceLandingId, ServiceLandingCopy>>> = {
   it: {
     ...OUTDOOR_LANDING_COPY.it,
     'guide-renovation-costs': GUIDE_LANDING_COPY.it,
@@ -126,6 +127,7 @@ export const SERVICE_LANDING_COPY: Record<ServiceLandingLocale, Record<ServiceLa
   en: {
     ...OUTDOOR_LANDING_COPY.en,
     'guide-renovation-costs': GUIDE_LANDING_COPY.en,
+    'guide-from-abroad': ABROAD_GUIDE_COPY.en,
     'service-microcement': {
       slug: 'microcement-cefalu',
       title: 'Microcement floors in Cefalù, Sicily | Marenetto Build',
@@ -240,5 +242,9 @@ export const SERVICE_LANDING_COPY: Record<ServiceLandingLocale, Record<ServiceLa
       ctaText: `Tell us what is happening and send a few photos, or call ${PHONE} (Monday to Saturday, 8am to 8pm). We will arrange a site visit.`,
       cta: 'Request a site visit',
     },
+  },
+  // Tedesco: per ora solo la guida per chi ristruttura dall'estero (punto 15).
+  de: {
+    'guide-from-abroad': ABROAD_GUIDE_COPY.de,
   },
 };

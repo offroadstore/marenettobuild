@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { withCampaignParams } from '@/lib/campaign';
 import { usePageMeta } from '@/lib/meta';
 import {
-  SERVICE_LANDING_AREA, SERVICE_LANDING_IDS, SERVICE_LANDING_UI, serviceLandingCopy, serviceLandingPath,
+  SERVICE_LANDING_AREA, SERVICE_LANDING_IDS, SERVICE_LANDING_UI, hasServiceLandingCopy, serviceLandingCopy, serviceLandingPath,
   type ServiceLandingId, type ServiceLandingLocale, type ServiceLandingPage as LandingPage,
 } from '@/content/service-landings';
 import { areaCopy, areaPath, isAreaLocale, type AreaId } from '@/content/four-areas';
@@ -16,7 +16,7 @@ type RelatedLink = { href: string; label: string };
 
 // Guide già pubblicate e indicizzate, per lingua (percorsi verificati sul sito pubblico il 2/12/2026).
 // Prima si cercavano per id con equivalentEditions(), che in italiano non trovava le guide storiche.
-const GUIDES: Record<ServiceLandingId, Record<ServiceLandingLocale, RelatedLink[]>> = {
+const GUIDES: Record<ServiceLandingId, Partial<Record<ServiceLandingLocale, RelatedLink[]>>> = {
   'service-microcement': {
     it: [{ href: '/ristrutturare-senza-demolire-la-guida-completa-al-microcemento-microverlay-isoplam/', label: 'Guida al microcemento: ristrutturare senza demolire' }],
     en: [{ href: '/en/renovate-without-demolition-the-complete-guide-to-microverlayr-isoplam-microcement/', label: 'Guide to microcement: renovating without demolition' }],
@@ -51,6 +51,9 @@ const GUIDES: Record<ServiceLandingId, Record<ServiceLandingLocale, RelatedLink[
       { href: '/en/thermal-insulation-vs-thermal-plaster-the-best-choice-for-sicily/', label: 'External insulation or thermal plaster?' },
     ],
   },
+  'guide-from-abroad': {
+    en: [{ href: '/en/pools-pool-houses-sicily', label: 'Pools and pool houses: planning villa outdoors' }],
+  },
   'service-pools': {
     it: [
       { href: '/piscine-pool-house-sicilia', label: 'Piscine e pool house: progettare gli esterni' },
@@ -70,11 +73,11 @@ export function serviceLandingRelated(locale: ServiceLandingLocale, id: ServiceL
   const links: RelatedLink[] = [];
   const area = AREAS[id];
   if (isAreaLocale(locale)) links.push({ href: areaPath(locale, area), label: areaCopy(locale).areas[area].h1 });
-  links.push(...GUIDES[id][locale]);
+  links.push(...(GUIDES[id][locale] ?? []));
   const networkId = NETWORK[id];
   const network = networkId && NETWORK_PUBLIC_PAGES.find(page => page.locale === locale && page.id === networkId);
   if (network) links.push({ href: network.path, label: network.title.split(' | ')[0] });
-  for (const other of SERVICE_LANDING_IDS) if (other !== id) links.push({ href: serviceLandingPath(locale, other)!, label: serviceLandingCopy(locale, other).h1 });
+  for (const other of SERVICE_LANDING_IDS) if (other !== id && hasServiceLandingCopy(locale, other)) links.push({ href: serviceLandingPath(locale, other)!, label: serviceLandingCopy(locale, other).h1 });
   return links;
 }
 

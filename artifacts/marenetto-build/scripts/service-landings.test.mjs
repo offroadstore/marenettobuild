@@ -95,3 +95,35 @@ test('la guida costi è nella sitemap', async () => {
   const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
   for (const pathname of Object.keys(guides)) assert.ok(sitemap.includes(`<loc>${ORIGIN}${pathname}</loc>`), pathname);
 });
+
+// Roadbook SEO punti 14-15: guida per chi ristruttura dall'estero, in inglese e tedesco (nessuna versione italiana).
+const abroad = {
+  '/en/renovating-house-sicily-from-abroad': { pair: '/de/haus-sizilien-renovieren-aus-dem-ausland', h1: /Renovating a house in Sicily from abroad/ },
+  '/de/haus-sizilien-renovieren-aus-dem-ausland': { pair: '/en/renovating-house-sicily-from-abroad', h1: /Ein Haus in Sizilien aus dem Ausland renovieren/ },
+};
+for (const [pathname, expected] of Object.entries(abroad)) {
+  test(`guida estero ${pathname}`, async () => {
+    const file = manifest.pages[pathname];
+    assert.ok(file, `manca nel manifest: ${pathname}`);
+    const html = await readFile(path.join(dist, file), 'utf8');
+    const title = decode(html.match(/<title>([^<]+)<\/title>/)?.[1] ?? '');
+    const description = decode(html.match(/name="description" content="([^"]+)"/)?.[1] ?? '');
+    assert.ok(len(title) >= 45 && len(title) <= 62, `titolo ${len(title)}: ${title}`);
+    assert.ok(len(description) >= 135 && len(description) <= 160, `descrizione ${len(description)}: ${description}`);
+    assert.equal((html.match(/<h1(?:\s|>)/g) ?? []).length, 1);
+    assert.match(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], expected.h1);
+    assert.match(html, new RegExp(`rel="canonical" href="${ORIGIN}${pathname}"`));
+    assert.match(html, new RegExp(`hreflang="[^"]+" href="${ORIGIN}${expected.pair}"`));
+    assert.doesNotMatch(html, /name="robots" content="noindex/);
+    const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(m => JSON.parse(m[1])['@graph'] ?? []);
+    assert.ok(graphs.some(item => item['@type'] === 'Article'), 'Article');
+    assert.ok(graphs.some(item => item['@type'] === 'FAQPage'), 'FAQPage');
+    assert.doesNotMatch(html, /€|\beuro\b/i, 'nessun prezzo');
+  });
+}
+test('la guida estero è nella sitemap e non esiste in italiano', async () => {
+  const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
+  for (const pathname of Object.keys(abroad)) assert.ok(sitemap.includes(`<loc>${ORIGIN}${pathname}</loc>`), pathname);
+  assert.ok(!manifest.pages['/renovating-house-sicily-from-abroad']);
+});
