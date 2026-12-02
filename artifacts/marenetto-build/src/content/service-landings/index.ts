@@ -1,9 +1,10 @@
-// Roadbook SEO punti 8 e 9: pagine servizio dedicate (microcemento; tetti e coperture)
+// Roadbook SEO punti 8-11: pagine servizio dedicate (microcemento; tetti e coperture;
+// impermeabilizzazioni e terrazzi; piscine in muratura)
 // in italiano e inglese. Solo fatti già presenti sul sito o di conoscenza tecnica
 // generale: nessun prezzo, anno, lavoro, marchio o recensione inventati.
 import { SERVICE_LANDING_COPY } from './copy';
 
-export const SERVICE_LANDING_IDS = ['service-microcement', 'service-roofs'] as const;
+export const SERVICE_LANDING_IDS = ['service-microcement', 'service-roofs', 'service-waterproofing', 'service-pools'] as const;
 export type ServiceLandingId = typeof SERVICE_LANDING_IDS[number];
 export const SERVICE_LANDING_LOCALES = ['it', 'en'] as const;
 export type ServiceLandingLocale = typeof SERVICE_LANDING_LOCALES[number];
@@ -43,7 +44,9 @@ export const SERVICE_LANDING_UI: Record<ServiceLandingLocale, ServiceLandingUi> 
 };
 
 /** Area di servizio (four-areas) a cui ogni pagina appartiene, per i collegamenti interni. */
-export const SERVICE_LANDING_AREA: Record<ServiceLandingId, 'surfaces' | 'villas'> = { 'service-microcement': 'surfaces', 'service-roofs': 'villas' };
+export const SERVICE_LANDING_AREA: Record<ServiceLandingId, 'surfaces' | 'villas' | 'outdoors'> = {
+  'service-microcement': 'surfaces', 'service-roofs': 'villas', 'service-waterproofing': 'outdoors', 'service-pools': 'outdoors',
+};
 
 export function isServiceLandingLocale(locale: string): locale is ServiceLandingLocale {
   return (SERVICE_LANDING_LOCALES as readonly string[]).includes(locale);

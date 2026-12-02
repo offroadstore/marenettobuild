@@ -1,9 +1,11 @@
 import type { ServiceLandingCopy, ServiceLandingId, ServiceLandingLocale } from './index';
+import { OUTDOOR_LANDING_COPY } from './copy-outdoors';
 
 const PHONE = '+39 333 936 3007';
 
 export const SERVICE_LANDING_COPY: Record<ServiceLandingLocale, Record<ServiceLandingId, ServiceLandingCopy>> = {
   it: {
+    ...OUTDOOR_LANDING_COPY.it,
     'service-microcement': {
       slug: 'microcemento-cefalu',
       title: 'Microcemento a Cefalù: pavimenti e bagni | Marenetto Build',
@@ -120,6 +122,7 @@ export const SERVICE_LANDING_COPY: Record<ServiceLandingLocale, Record<ServiceLa
     },
   },
   en: {
+    ...OUTDOOR_LANDING_COPY.en,
     'service-microcement': {
       slug: 'microcement-cefalu',
       title: 'Microcement floors in Cefalù, Sicily | Marenetto Build',

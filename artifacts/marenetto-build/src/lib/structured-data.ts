@@ -151,7 +151,7 @@ export function editionStructuredData(edition: Edition, origin: string) {
   }
   const landing = edition.source.startsWith('service-landing:') ? serviceLandingByPath(edition.path) : undefined;
   if (landing) {
-    // Roadbook SEO punti 8-9: Service + FAQPage + briciole Home > Servizi > pagina, come nella pagina visibile.
+    // Roadbook SEO punti 8-11: Service + FAQPage + briciole Home > Servizi > pagina, come nella pagina visibile.
     const text = serviceLandingCopy(landing.locale, landing.id);
     const ui = SERVICE_LANDING_UI[landing.locale];
     const services = (publicPagesForSd as Record<string, Record<string, { path: string }>>)[landing.locale]?.services?.path;

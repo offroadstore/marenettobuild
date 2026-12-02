@@ -3,39 +3,68 @@ import { ArrowRight } from 'lucide-react';
 import { withCampaignParams } from '@/lib/campaign';
 import { usePageMeta } from '@/lib/meta';
 import {
-  SERVICE_LANDING_AREA, SERVICE_LANDING_UI, serviceLandingCopy, serviceLandingPath,
+  SERVICE_LANDING_AREA, SERVICE_LANDING_IDS, SERVICE_LANDING_UI, serviceLandingCopy, serviceLandingPath,
   type ServiceLandingId, type ServiceLandingLocale, type ServiceLandingPage as LandingPage,
 } from '@/content/service-landings';
 import { areaCopy, areaPath, isAreaLocale, type AreaId } from '@/content/four-areas';
 import { NETWORK_PUBLIC_PAGES } from '@/content/network';
 import { SERVED_PLACES, placePath, zonesPath } from '@/content/phase3';
-import { equivalentEditions, getEdition } from '@/localization/edition-inventory';
+import { getEdition } from '@/localization/edition-inventory';
 import '@/styles/four-areas.css';
 
 type RelatedLink = { href: string; label: string };
 
-const GUIDES: Record<ServiceLandingId, string[]> = {
-  'service-microcement': ['ristrutturare-senza-demolire-la-guida-completa-al-microcemento-microverlay-isoplam'],
-  'service-roofs': ['ricerca-infiltrazioni-d-acqua-e-umidita-come-intervenire-senza-demolizioni', 'cappotto-termico-vs-intonaco-termico-cefalu'],
+// Guide già pubblicate e indicizzate, per lingua (percorsi verificati sul sito pubblico il 2/12/2026).
+// Prima si cercavano per id con equivalentEditions(), che in italiano non trovava le guide storiche.
+const GUIDES: Record<ServiceLandingId, Record<ServiceLandingLocale, RelatedLink[]>> = {
+  'service-microcement': {
+    it: [{ href: '/ristrutturare-senza-demolire-la-guida-completa-al-microcemento-microverlay-isoplam/', label: 'Guida al microcemento: ristrutturare senza demolire' }],
+    en: [{ href: '/en/renovate-without-demolition-the-complete-guide-to-microverlayr-isoplam-microcement/', label: 'Guide to microcement: renovating without demolition' }],
+  },
+  'service-roofs': {
+    it: [
+      { href: '/ricerca-infiltrazioni-d-acqua-e-umidita-come-intervenire-senza-demolizioni/', label: 'Infiltrazioni e umidità in casa: come intervenire' },
+      { href: '/cappotto-termico-vs-intonaco-termico-cefalu', label: 'Cappotto termico o intonaco termico?' },
+    ],
+    en: [
+      { href: '/en/water-and-moisture-leak-detection-how-to-address-it-without-demolition/', label: 'Water leaks and damp: finding and fixing them' },
+      { href: '/en/thermal-insulation-vs-thermal-plaster-the-best-choice-for-sicily/', label: 'External insulation or thermal plaster?' },
+    ],
+  },
+  'service-waterproofing': {
+    it: [
+      { href: '/ricerca-infiltrazioni-d-acqua-e-umidita-come-intervenire-senza-demolizioni/', label: 'Infiltrazioni e umidità in casa: come intervenire' },
+      { href: '/terrazze-spazi-aperto-vista-mare', label: 'Terrazze e spazi all’aperto vista mare' },
+    ],
+    en: [
+      { href: '/en/water-and-moisture-leak-detection-how-to-address-it-without-demolition/', label: 'Water leaks and damp: finding and fixing them' },
+      { href: '/en/sea-view-terraces-sicily', label: 'Sea-view terraces in Sicily' },
+    ],
+  },
+  'service-pools': {
+    it: [
+      { href: '/piscine-pool-house-sicilia', label: 'Piscine e pool house: progettare gli esterni' },
+      { href: '/piscine-e-laghetti-zen/', label: 'Piscine a Cefalù: vincoli e permessi da verificare' },
+    ],
+    en: [
+      { href: '/en/pools-pool-houses-sicily', label: 'Pools and pool houses: planning villa outdoors' },
+      { href: '/en/zen-pools-and-ponds/', label: 'Swimming pools in Cefalù: restrictions and permits' },
+    ],
+  },
 };
 const AREAS: Record<ServiceLandingId, AreaId> = SERVICE_LANDING_AREA;
-const OTHER: Record<ServiceLandingId, ServiceLandingId> = { 'service-microcement': 'service-roofs', 'service-roofs': 'service-microcement' };
+const NETWORK: Partial<Record<ServiceLandingId, string>> = { 'service-roofs': 'roofs', 'service-waterproofing': 'roofs', 'service-pools': 'outdoors' };
 
-/** Collegamenti interni: area di servizio, guide pubblicate, rete, altra pagina servizio. */
+/** Collegamenti interni: area di servizio, guide pubblicate, rete, altre pagine servizio. */
 export function serviceLandingRelated(locale: ServiceLandingLocale, id: ServiceLandingId): RelatedLink[] {
   const links: RelatedLink[] = [];
   const area = AREAS[id];
   if (isAreaLocale(locale)) links.push({ href: areaPath(locale, area), label: areaCopy(locale).areas[area].h1 });
-  for (const guide of GUIDES[id]) {
-    const edition = equivalentEditions(guide).find(e => e.locale === locale);
-    if (edition) links.push({ href: edition.path, label: edition.visibleTitle ?? edition.title.split(' | ')[0] });
-  }
-  if (id === 'service-roofs') {
-    const network = NETWORK_PUBLIC_PAGES.find(page => page.locale === locale && page.id === 'roofs');
-    if (network) links.push({ href: network.path, label: network.title.split(' | ')[0] });
-  }
-  const other = OTHER[id];
-  links.push({ href: serviceLandingPath(locale, other)!, label: serviceLandingCopy(locale, other).h1 });
+  links.push(...GUIDES[id][locale]);
+  const networkId = NETWORK[id];
+  const network = networkId && NETWORK_PUBLIC_PAGES.find(page => page.locale === locale && page.id === networkId);
+  if (network) links.push({ href: network.path, label: network.title.split(' | ')[0] });
+  for (const other of SERVICE_LANDING_IDS) if (other !== id) links.push({ href: serviceLandingPath(locale, other)!, label: serviceLandingCopy(locale, other).h1 });
   return links;
 }
 

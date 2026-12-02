@@ -206,11 +206,11 @@ for (const page of PROPERTY_PAGES) {
     approval: 'Owner-authorized property-management service prepared for republish; no independent business or native-speaker certification',
     source: 'property-management:owner-declarations', sitemap: true });
 }
-// Roadbook SEO punti 8-9: pagine servizio dedicate (microcemento; tetti e coperture), IT/EN.
+// Roadbook SEO punti 8-11: pagine servizio dedicate (microcemento; tetti; impermeabilizzazioni; piscine), IT/EN.
 for (const page of SERVICE_LANDING_PAGES) {
   if (editions.some(edition => edition.path.replace(/\/+$/, '') === page.path)) throw new Error(`Service landing route collision: ${page.path}`);
   editions.push({ ...page, kind: 'core', contentLanguage: page.locale, state: 'published',
-    approval: 'Owner mandate for Roadbook SEO 2026-11 (points 8-9); site facts only, no invented prices, dates or projects',
+    approval: 'Owner mandate for Roadbook SEO 2026-11 (points 8-11); site facts only, no invented prices, dates or projects',
     source: 'service-landing:roadbook-seo', sitemap: true });
 }
 // Atelier: thirteen editions; the Arabic one follows the Arabic release gate below.

@@ -1,4 +1,4 @@
-// Roadbook SEO punti 8-9: le pagine servizio Microcemento e Tetti esistono in IT/EN,
+// Roadbook SEO punti 8-11: le pagine servizio Microcemento, Tetti, Impermeabilizzazioni e Piscine esistono in IT/EN,
 // con titolo, descrizione, un solo H1, canonical, hreflang e dati strutturati Service + FAQPage.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -14,6 +14,10 @@ const pages = {
   '/en/microcement-cefalu': { pair: '/microcemento-cefalu', h1: /Microcement in Cefalù/ },
   '/rifacimento-tetti-cefalu-madonie': { pair: '/en/roof-repair-cefalu-madonie', h1: /Rifacimento tetti/ },
   '/en/roof-repair-cefalu-madonie': { pair: '/rifacimento-tetti-cefalu-madonie', h1: /Roof repair/ },
+  '/impermeabilizzazione-terrazzi-cefalu': { pair: '/en/terrace-waterproofing-cefalu', h1: /Impermeabilizzazione di terrazzi/ },
+  '/en/terrace-waterproofing-cefalu': { pair: '/impermeabilizzazione-terrazzi-cefalu', h1: /Terrace and balcony waterproofing/ },
+  '/piscine-in-muratura-cefalu': { pair: '/en/concrete-swimming-pools-cefalu', h1: /Piscine in muratura/ },
+  '/en/concrete-swimming-pools-cefalu': { pair: '/piscine-in-muratura-cefalu', h1: /Concrete swimming pools/ },
 };
 const len = value => [...value].length;
 const decode = value => value.replaceAll('&amp;', '&').replaceAll('&#x27;', "'").replaceAll('&#39;', "'").replaceAll('&quot;', '"');
@@ -46,4 +50,15 @@ for (const [pathname, expected] of Object.entries(pages)) {
 test('le pagine servizio sono nella sitemap', async () => {
   const sitemap = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
   for (const pathname of Object.keys(pages)) assert.ok(sitemap.includes(`<loc>${ORIGIN}${pathname}</loc>`), pathname);
+});
+
+// Roadbook SEO punto 12: le versioni WebP ridotte delle foto delle quattro aree sono pubblicate e piccole.
+test('immagini WebP ottimizzate delle quattro aree', async () => {
+  const { stat } = await import('node:fs/promises');
+  for (const name of ['impresa-edile-a-cefalu', 'piscine-e-laghetti-zen', 'pavimenti-stampati-in-resina', 'comprare-e-ristrutturare-casa-a-cefalu-guida-tecnica-ai-5-controlli-essenziali']) {
+    const small = await stat(path.join(dist, `media/articles/optimized/${name}-480.webp`));
+    const large = await stat(path.join(dist, `media/articles/optimized/${name}-960.webp`));
+    assert.ok(small.size < 80 * 1024, `${name}-480 ${small.size}`);
+    assert.ok(large.size < 200 * 1024, `${name}-960 ${large.size}`);
+  }
 });

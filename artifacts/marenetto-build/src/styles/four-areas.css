@@ -41,6 +41,7 @@
 .fa-head .fa-h2 { margin: 0; }
 .fa-areas { display: grid; gap: 1rem; }
 .fa-area a { position: relative; display: block; overflow: hidden; color: hsl(var(--background)); }
+.fa-area picture, .fa-hero__media picture { display: block; }
 .fa-area img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; display: block; transition: transform .6s ease; }
 .fa-area a:hover img { transform: scale(1.03); }
 .fa-area a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, hsl(140 6% 10% / .72)); pointer-events: none; }

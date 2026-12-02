@@ -10,6 +10,7 @@ import {
   professionalPath, resolveAreaLink, type AreaId, type FourAreaPage, type ProjectPage,
 } from '@/content/four-areas';
 import { propertyPath } from '@/content/property-management';
+import { optimizedWebpSrcSet } from '@/config/optimized-images';
 import { SERVICE_LANDING_AREA, SERVICE_LANDING_IDS, isServiceLandingLocale, serviceLandingCopy, serviceLandingPath } from '@/content/service-landings';
 import { atelierPath } from '@/content/atelier';
 import { professionalCopy } from '@/content/professionals';
@@ -44,7 +45,10 @@ export function FourAreaPillar({ page }: { page: FourAreaPage }) {
           <p className="fa-scope">{t.scope}</p>
         </div>
         <figure className="fa-hero__media">
-          <img src={s.image} alt={imageDescription(s.image, locale)} width={960} height={720} loading="eager" />
+          <picture>
+            {optimizedWebpSrcSet(s.image) && <source type="image/webp" srcSet={optimizedWebpSrcSet(s.image)} sizes="(max-width: 860px) 100vw, 45vw" />}
+            <img src={s.image} alt={imageDescription(s.image, locale)} width={960} height={720} loading="eager" fetchPriority="high" decoding="async" />
+          </picture>
           <figcaption><ImageDisclosure src={s.image} lang={locale} /></figcaption>
         </figure>
       </div>
@@ -141,7 +145,11 @@ export function FourAreasHome({ locale }: { locale: string }) {
             const t = c.areas[area]; const img = AREA_STRUCTURE[area].image;
             return <li key={area} className={`fa-area fa-area--${i}`}>
               <Link href={withCampaignParams(areaPath(locale, area))} data-testid={`card-area-${area}`}>
-                <img src={img} alt={imageDescription(img, locale)} loading="eager" decoding="async" width={960} height={720} />
+                {/* Roadbook SEO punto 12: schede sotto la piega, caricate in differita e in WebP ridotto. */}
+                <picture>
+                  {optimizedWebpSrcSet(img) && <source type="image/webp" srcSet={optimizedWebpSrcSet(img)} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw" />}
+                  <img src={img} alt={imageDescription(img, locale)} loading="lazy" decoding="async" width={960} height={720} />
+                </picture>
                 <span className="fa-area__body"><span className="fa-area__title">{t.nav}</span><span className="fa-area__tag">{t.tagline}</span><ArrowRight size={18} aria-hidden="true" /></span>
               </Link>
               <ImageDisclosure src={img} lang={locale} />
