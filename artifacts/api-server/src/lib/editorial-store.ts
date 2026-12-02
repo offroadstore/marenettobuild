@@ -117,6 +117,14 @@ export async function importCatalog() {
 export async function allRows(client: Pick<PoolClient,'query'> = pool): Promise<Row[]> {
   return (await client.query<Row>('SELECT * FROM editorial_editions ORDER BY identity,locale')).rows;
 }
+// Roadbook SEO punto 12 (velocità): impronta leggera dello stato editoriale. Cambia a ogni
+// inserimento o cancellazione (count, id) e a ogni salvataggio, approvazione, attivazione o ritiro
+// (ogni scrittura dell'applicazione incrementa version). Non legge il contenuto JSON: costa pochi ms.
+export const EDITORIAL_STATE_SQL = "SELECT count(*)::int AS n, COALESCE(sum(version),0)::text AS v, md5(COALESCE(string_agg(id || ':' || version || ':' || path, ',' ORDER BY id),'')) AS h FROM editorial_editions";
+export async function editorialStateKey(): Promise<string> {
+  const row = (await pool.query<{ n: number; v: string; h: string | null }>(EDITORIAL_STATE_SQL)).rows[0];
+  return `${row?.n ?? 0}:${row?.v ?? '0'}:${row?.h ?? ''}`;
+}
 export async function publicRows(): Promise<Row[]> {
   // Do not transfer the private catalog/history for inactive editions on every
   // public request. No positive cache can hide an activation or a withdrawal.

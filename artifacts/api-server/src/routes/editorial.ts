@@ -4,7 +4,7 @@ import { CreateEditorialBody, SaveEditorialBody, ActEditorialBody, ListEditorial
 import { requireInternalAccess, requirePermission } from '../middlewares/internalAccess';
 import { EditorialError, revision, transition, validateContent, publicContent, reviewedRevision, event } from '../lib/editorial-content';
 import { ensureEditorial, editorialLocales, allRows, publicRows, detail, getRow, normalizedPath, reservedPath, isCatalogPath, sourceFor, summary, withEditorialLock, type Row } from '../lib/editorial-store';
-import { assertNetworkActivation, publicEditionPath } from '../lib/editorial-store';
+import { assertNetworkActivation, publicEditionPath, editorialStateKey } from '../lib/editorial-store';
 import { publicIndex, publicPage } from '../../../../lib/editorial-public/index.mjs';
 import { publicRevision } from '../../../../lib/editorial-public/revision.mjs';
 
@@ -34,6 +34,23 @@ async function activeSnapshot() {
   });
   return GetActiveEditorialResponse.parse(active);
 }
+// Roadbook SEO punto 12 (velocità): il sito pubblico chiede questo snapshot a ogni visita.
+// Lo snapshot verificato si riusa solo se l'impronta dello stato editoriale è identica
+// (qualsiasi attivazione, ritiro o salvataggio la cambia subito) e per al massimo 60 secondi:
+// poi la verifica completa del registro si ripete comunque, anche se l'impronta non cambia.
+// Gli errori non si memorizzano mai: senza verifica riuscita non c'è copia.
+const PUBLIC_SNAPSHOT_MAX_AGE_MS = 60_000;
+type PublicSnapshot = { key: string; at: number; active: Awaited<ReturnType<typeof activeSnapshot>>; revision: string; index: ReturnType<typeof publicIndex> };
+let publicSnapshot: PublicSnapshot | undefined;
+async function verifiedPublicSnapshot(): Promise<PublicSnapshot> {
+  const key = await editorialStateKey();
+  const now = Date.now();
+  if (publicSnapshot && publicSnapshot.key === key && now - publicSnapshot.at < PUBLIC_SNAPSHOT_MAX_AGE_MS) return publicSnapshot;
+  const active = await activeSnapshot();
+  const fresh = { key, at: now, active, revision: publicRevision(active), index: publicIndex(active) };
+  publicSnapshot = fresh;
+  return fresh;
+}
 router.get('/editorial/active', handler(async (_req, res) => {
   res.json(await activeSnapshot());
 }));
@@ -44,12 +61,11 @@ router.get('/editorial/public', handler(async (req, res) => {
       (expected !== undefined && (typeof expected !== 'string' || !/^[a-f0-9]{64}$/.test(expected)))) {
     res.status(400).json({ error: 'Invalid public snapshot request.' }); return;
   }
-  const active = await activeSnapshot();
-  const revision = publicRevision(active);
+  const { active, revision, index } = await verifiedPublicSnapshot();
   if (expected && expected !== revision) {
     res.status(409).json({ error: 'Publication state changed.' }); return;
   }
-  res.json({ revision, active: typeof path === 'string' ? publicPage(active, path) : publicIndex(active) });
+  res.json({ revision, active: typeof path === 'string' ? publicPage(active, path) : index });
 }));
 router.use('/internal/editorial', requireInternalAccess, requirePermission('cms:read'));
 router.get('/internal/editorial', handler(async (_req, res) => {

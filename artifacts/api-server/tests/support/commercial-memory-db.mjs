@@ -30,6 +30,12 @@ async function query(sql,params=[]) {
     else row.version=params.length===3?params[1]:row.version+1;
     return {rows:[]};
   }
+  if(sql.startsWith('SELECT count(*)::int AS n')) {
+    // Impronta dello stato editoriale (punto 12): stessa semantica della query SQL.
+    const sorted=[...rows].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+    const h=sorted.map(r=>`${r.id}:${r.version}:${r.path}`).join(',');
+    return {rows:[{n:rows.length,v:String(rows.reduce((s,r)=>s+r.version,0)),h}]};
+  }
   if(sql.startsWith('SELECT * FROM editorial_editions')) {
     if(sql.includes('WHERE id=$1')) return {rows:rows.filter(r=>r.id===params[0])};
     if(sql.includes("data->>'activeRevisionId'")) return {rows:rows.filter(r=>r.data.activeRevisionId||r.data.withdrawn)};
