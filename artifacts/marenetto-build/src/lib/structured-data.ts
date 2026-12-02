@@ -18,6 +18,7 @@ import { arabicEditorialByPath } from '@/content/arabic-editorial';
 import { areaPageByPath, areaCopy, areaPage, articleArea } from '@/content/four-areas';
 import { commercialFAQ } from '@/content/commercial-release.mjs';
 import { seriesStructuredData } from '@/content/series-public.mjs';
+import { LOCAL_FACTS, isLocalFactLocale, localFaq } from '@/content/phase3/local-facts';
 import type { EditorialActive } from '@workspace/api-client-react';
 
 // Match the SSR's series graph plus its separate company graph. Do not lose
@@ -238,6 +239,10 @@ export function editionStructuredData(edition: Edition, origin: string) {
   if (p3?.kind === 'place') graph.push({ '@type': 'Service', name: p3.title.split(' | ')[0], description: p3.description, inLanguage: p3.locale, url: canonical,
     provider: { '@id': `${origin}/#organization` },
     areaServed: p3.place.schemaType === 'Place' ? { '@type': 'Place', name: p3.place.name, containedInPlace: { '@type': 'City', name: 'Tusa' } } : { '@type': 'City', name: p3.place.name } });
+  // Roadbook SEO punto 18: le domande frequenti visibili nella pagina zona (IT/EN/DE).
+  const facts = p3?.kind === 'place' ? LOCAL_FACTS[p3.place.slug] : undefined;
+  if (p3?.kind === 'place' && facts && isLocalFactLocale(p3.locale)) graph.push({ '@type': 'FAQPage', '@id': `${canonical}#faq`, inLanguage: p3.locale,
+    mainEntity: localFaq(p3.locale, p3.place, facts).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   return graph;
 }
 

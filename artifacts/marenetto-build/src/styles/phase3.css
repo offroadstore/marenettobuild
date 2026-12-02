@@ -113,3 +113,13 @@
 .p3-coverage__title { margin:0 0 4px; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--mb-blue); }
 .p3-coverage__text { margin:0; color:var(--mb-ink-2); line-height:1.6; }
 .site-shell[dir="rtl"] .p3-coverage svg, .site-shell[dir="rtl"] .p3-reach svg { transform:scaleX(-1); }
+
+/* Roadbook SEO punti 16-18: dati del comune e domande frequenti nelle pagine zona. */
+.p3-facts { margin:12px 0 0; display:grid; gap:0; border-top:1px solid var(--mb-line, rgba(0,0,0,.12)); }
+.p3-facts > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:12px; padding:10px 0; border-bottom:1px solid var(--mb-line, rgba(0,0,0,.12)); }
+.p3-facts dt { color:var(--mb-ink-2); font-size:14px; }
+.p3-facts dd { margin:0; color:var(--mb-ink); font-size:15px; }
+.p3-facts__note { margin:12px 0 0; color:var(--mb-ink-2); font-size:13px; line-height:1.5; }
+.p3-faq { margin:16px 0 0; display:grid; gap:20px; max-width:72ch; }
+.p3-faq dt { font-weight:600; color:var(--mb-ink); margin-bottom:6px; }
+.p3-faq dd { margin:0; color:var(--mb-ink-2); line-height:1.6; }

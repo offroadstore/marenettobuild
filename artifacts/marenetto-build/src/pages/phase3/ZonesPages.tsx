@@ -10,6 +10,7 @@ import { TravelCoverageBlock, TravelIndexBlock } from './TravelPages';
 import { areaCopy, areaPage, isAreaLocale, AREA_STRUCTURE, type AreaId, type FourAreaPage } from '@/content/four-areas';
 import '@/styles/four-areas.css';
 import type { Topic } from '@/content/phase3/types';
+import { LOCAL_FACTS, LOCAL_UI, isLocalFactLocale, localFactRows, localFaq } from '@/content/phase3/local-facts';
 
 // Roadbook SEO punto 7: ogni tema di una zona porta all'area di servizio più vicina.
 const TOPIC_AREA: Record<Topic, AreaId> = {
@@ -77,6 +78,36 @@ export function ZonesIndexPage({ locale }: { locale: string }) {
   </main>;
 }
 
+/** Roadbook SEO punti 16-17: testo locale vero e dati verificati del comune (IT/EN/DE). */
+function LocalFactsBlock({ locale, place }: { locale: string; place: ServedPlace }) {
+  const facts = LOCAL_FACTS[place.slug];
+  if (!facts || !isLocalFactLocale(locale)) return null;
+  const ui = LOCAL_UI[locale];
+  return <section className="mbh-wrap mbh-section" aria-labelledby="local-h" data-testid="block-place-local">
+    <div className="p3-check">
+      <div>
+        <h2 id="local-h" className="mbh-h2">{ui.heading(place.name)}</h2>
+        <p className="mbh-intro" data-testid="text-place-local">{facts.text[locale]}</p>
+      </div>
+      <div>
+        <h3 className="mbh-h3">{ui.dataHeading}</h3>
+        <dl className="p3-facts">{localFactRows(locale, place, facts).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p className="p3-facts__note">{ui.sourceNote}</p>
+      </div>
+    </div>
+  </section>;
+}
+
+/** Roadbook SEO punto 18: tre domande vere per zona, con i dati del comune. */
+function LocalFaqBlock({ locale, place }: { locale: string; place: ServedPlace }) {
+  const facts = LOCAL_FACTS[place.slug];
+  if (!facts || !isLocalFactLocale(locale)) return null;
+  return <section className="mbh-wrap mbh-section" aria-labelledby="local-faq-h" data-testid="block-place-faq">
+    <h2 id="local-faq-h" className="mbh-h2">{LOCAL_UI[locale].faqHeading(place.name)}</h2>
+    <dl className="p3-faq">{localFaq(locale, place, facts).map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+  </section>;
+}
+
 export function PlacePage({ locale, place }: { locale: string; place: ServedPlace }) {
   const c = PHASE3_COPY[locale]!;
   const [primary, ...secondary] = place.topics;
@@ -96,6 +127,7 @@ export function PlacePage({ locale, place }: { locale: string; place: ServedPlac
       <p className="p3-brief__lead" data-testid="text-place-brief">{placeBrief(locale, place.slug)}</p>
       <p className="p3-brief__setting"><span>{c.settings[place.setting].label}</span>{c.settings[place.setting].text}</p>
     </section>
+    <LocalFactsBlock locale={locale} place={place} />
     <section className="mbh-wrap p3-focus" aria-labelledby="focus-h">
       <h2 id="focus-h" className="mbh-h2">{c.ui.focusHeading}</h2>
       <div className="p3-focus__grid">
@@ -127,6 +159,7 @@ export function PlacePage({ locale, place }: { locale: string; place: ServedPlac
       <h2 id="areas-h" className="mbh-h3">{areaCopy(locale).ui.readMore}</h2>
       <ul className="fa-place-links">{areas.map(page => <li key={page.path}><Link href={withCampaignParams(page.path)} className="mbh-link" data-testid={`link-place-area-${page.area}`}>{page.nav}<ArrowRight size={15} aria-hidden="true" /></Link></li>)}</ul>
     </section>}
+    <LocalFaqBlock locale={locale} place={place} />
     <TravelCoverageBlock locale={locale} />
     <ContactBlock id="place" locale={locale} heading={c.ui.contactHeading} text={c.ui.contactText} subject={`${place.name} — Marenetto Build`} message={c.ui.whatsappMessage(place.name)} />
     <nav className="mbh-wrap mbh-section p3-more" aria-labelledby="more-h">
